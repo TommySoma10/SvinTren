@@ -30,7 +30,7 @@ const segD=(x,y,p)=>{let m=9;for(let i=0;i<p.length-1;i++){const[a,b]=p[i],[c,d]
 const inside=(x,y,p)=>{let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r;return r};
 const near=(x,y,a,b,r)=>Math.hypot(x-a,y-b)<r;
 const coast=(x,p)=>{for(let i=0;i<p.length-1;i++)if(x<=p[i+1][0])return p[i][1]+(p[i+1][1]-p[i][1])*Math.max(0,(x-p[i][0])/(p[i+1][0]-p[i][0]));return p[p.length-1][1]};
-const RIVER=.08;
+let RIVER=.08;   // mezza larghezza dei fiumi, più sottile sulla griglia fitta
 const TEVERE=[[.25,-1.8],[.2,-1],[.08,-.8],[-.25,-.72],[-.4,-.55],[-.2,-.38],[-.28,-.2],[-.5,-.08],[-.35,.1],[-.22,.25],[-.3,.5],[-.15,.7],[-.4,.95],[-.7,1.1],[-.9,1.8]],ANIENE=[[.2,-1],[.6,-.8],[1,-.72],[1.9,-.5]];
 const VENEZIA=[[-1.05,-.35],[-.5,-.6],[.1,-.55],[.55,-.4],[1,-.1],[1.12,.15],[.8,.28],[.45,.16],[.2,.27],[-.2,.36],[-.7,.3],[-1.05,.08]],MESTRE=[[-2,-2],[0,-2],[-.3,-1.15],[-1.1,-.85],[-1.35,-.4],[-1.5,.5],[-2,1]],CANALE=[[-1.05,-.2],[-.55,-.3],[-.1,-.28],[-.05,-.1],[-.45,0],[-.35,.17],[.1,.2],[.3,.3]];
 const NAPOLI=[[-1.9,.3],[-1.3,.2],[-1.05,.35],[-.85,.72],[-.65,.35],[-.35,.3],[-.1,.42],[.1,.2],[.45,.3],[.8,.6],[1.05,.95],[1.2,1.8]],GENOVA=[[-1.9,.6],[-.9,.48],[-.35,.33],[-.1,.2],[.1,.42],[.5,.52],[1,.62],[1.9,.8]];
@@ -67,13 +67,27 @@ const MAPS={
   f:(x,y,n)=>{const a=[[-.2,-1.9],[-.1,-.75]];return y>.95+n*.2?WATER:Math.min(segD(x,y,a),segD(x,y,[a[1],[-.9,1.3]]),segD(x,y,[a[1],[.05,1.3]]),segD(x,y,[a[1],[1,1.2]]))<RIVER?WATER:y>.1&&n>.42?MARSH:n>.76?WOOD:LAND}}};
 function noise(seed){const h=(x,y)=>{const n=Math.sin(x*127.1+y*311.7+seed*74.7)*43758.5453;return n-Math.floor(n)};
  return(x,y)=>{const a=Math.floor(x),b=Math.floor(y),s=t=>t*t*(3-2*t),u=s(x-a),v=s(y-b);return(h(a,b)*(1-u)+h(a+1,b)*u)*(1-v)+(h(a,b+1)*(1-u)+h(a+1,b+1)*u)*v}}
-const UNIT=7.2;
+// Caselle per unità geografica. Le partite salvate prima usano la griglia 24×17 (o 14×24)
+const unitOf=(C,R)=>Math.min(C,R)<18?7.2:10;
 // Restituisce una funzione (colonna, riga) → terreno
-function terrainOf(map,seed,C,R){const M=MAPS[map],n=noise(seed),m=noise(seed+9);
- return(c,r)=>{const X=c+(r&1)*.5,Y=r*H,x=X/C*2-1,y=Y/(R*H)*2-1;
+function terrainOf(map,seed,C,R){const M=MAPS[map],UNIT=unitOf(C,R),n=noise(seed),m=noise(seed+9);
+ return(c,r)=>{RIVER=UNIT<8?.08:.062;const X=c+(r&1)*.5,Y=r*H,x=X/C*2-1,y=Y/(R*H)*2-1;
   if(M.f)return M.f((X-C/2)/UNIT,(Y-R*H/2)/UNIT,n(X/2.6+40,Y/2.6+40));
   const f=n(X/3.2,Y/3.2)-.5;let w;
   if(map==='golfo')w=Math.hypot((x-.1)*1.7,(y-.75)*1.05)<.72+f*.45;
   else if(map==='fiume'){const u=C>R?x:y,v=C>R?y:x;w=Math.abs(u-Math.sin(v*2.6+seed)*.22)<.12+f*.08}
   else w=n(X/2.7,Y/2.7)<.4;
   return w||Math.max(Math.abs(x),Math.abs(y))+f*.25>1?WATER:m(X/2.3,Y/2.3)>.7?WOOD:LAND}}
+// Quartieri: scritte piccole, posizioni indicative
+const AREAS={
+ roma:[['Prati',-.52,-.3],['Parioli',.32,-.62],['Esquilino',.52,.06],['Trastevere',-.5,.34],['Garbatella',.06,.68],['Tuscolano',.8,.42]],
+ venezia:[['Castello',.75,-.12],['Dorsoduro',-.72,.2],['Cannaregio',.1,-.46],['San Polo',-.2,-.17]],
+ napoli:[['Chiaia',-.42,.2],['Sanità',.18,-.28],['Fuorigrotta',-1.05,.12],['Poggioreale',.6,-.2],['San Giovanni',.62,.22]],
+ genova:[['Sampierdarena',-.85,.26],['Marassi',.45,-.2],['Albaro',.68,.34],['Castelletto',-.04,-.12],['Sestri',-1.3,.36]],
+ torino:[['San Salvario',.0,.24],['Mirafiori',-.6,.82],['Barriera di Milano',.3,-.46],['Crocetta',-.4,.3],['Lucento',-.8,-.45]],
+ messina:[['Ganzirri',-.02,-.56],['Reggio Calabria',.78,.82],['Gazzi',-.55,.35],['Catona',.72,.0]],
+ milano:[['Brera',.08,-.24],['Isola',-.02,-.5],['Porta Romana',.36,.3],['Lambrate',.72,-.12],['Bovisa',-.45,-.82],['Rogoredo',.6,.74],['Lorenteggio',-.85,.18]],
+ firenze:[['Oltrarno',-.4,.26],['Campo di Marte',.72,-.16],['Rifredi',-.42,-.46],['Novoli',-.95,-.36],['Gavinana',.85,.42]],
+ bologna:[['Navile',-.1,-.72],['San Donato',.6,-.22],['Santo Stefano',.38,.24],['Saragozza',-.42,.2],['Savena',.68,.42]],
+ palermo:[['Kalsa',.14,.22],['Zisa',-.45,.02],['Libertà',-.15,-.36],['Brancaccio',.36,.68],['Noce',-.55,-.25]],
+ trieste:[['Barcola',-.14,-.56],['Opicina',.6,-.72],['Servola',.25,.62],['Cattinara',.55,.32]]};

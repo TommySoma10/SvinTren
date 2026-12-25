@@ -37,6 +37,7 @@ button[aria-pressed=true]{background:var(--sun);color:#2b1836}
 .tabs{flex-direction:column}.tabs button{padding:0 12px;font-weight:600;font-size:14px;min-height:0;height:31px;border-radius:9px}
 .pick button{display:block}.pick canvas{position:static;display:block;width:100%;height:auto;aspect-ratio:12/7;border-radius:9px;margin-bottom:8px;cursor:pointer;touch-action:auto}
 #card{margin:auto}.maps{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.card h3{margin:18px 0 0;font-size:18px}.card.wide{width:min(900px,100%)}
+.mode{margin-top:10px}.mode button{text-align:left;font-size:14px;flex:1 1 220px;border-radius:16px;padding:12px 14px}.mode b{display:block;font-size:18px}
 .keys b{font-size:13px;font-weight:600}
 @media(max-width:1330px){.bottom{gap:7px}}
 @media(max-width:860px){.fore{order:3;flex:1 0 100%}.top{flex-wrap:wrap}.state{flex:1;max-width:212px}#msg{top:190px}.fore svg{height:26px}.tools{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));order:3;flex:1 0 100%}.tools button{width:auto}.tabs{flex-direction:row;order:1}.tabs button,.run button{height:44px}.run{order:2}}

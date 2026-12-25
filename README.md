@@ -10,6 +10,8 @@ Tre giochi di gestione dei trasporti per browser, in italiano. Nessuna dipendenz
 
 Le città vere sono versioni semplificate, disegnate a mano: fiumi, coste, rilievi e monumenti sono al loro posto solo in modo approssimativo.
 
+Ogni gioco ha due modalità: **Classica** e **Indelebile**, dove ciò che costruisci non si può demolire né annullare. I record sono separati.
+
 ## Codice
 
 - `js/data.js`: terreni, strade, ferrovie, edifici, città e punti d'interesse

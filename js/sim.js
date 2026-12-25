@@ -15,11 +15,11 @@ function index(){rev++;occ={};S.b.forEach(b=>occ[b.i]=b);const mk=()=>Array.from
  for(const k in S.r){const e=S.r[k];e.L??=1;e.k=e.t>2?1:Math.min(TSLOW[ter[e.a]],TSLOW[ter[e.b]]);radj[e.a].push({to:e.b,e});radj[e.b].push({to:e.a,e})}
  deg=adj.map(l=>l.length);rdeg=radj.map(l=>l.length);for(const i in S.n)if(!deg[i])delete S.n[i];for(const i in S.st)if(!rdeg[i])delete S.st[i]}
 const upgrade=()=>{S.r??={};S.st??={};S.tr??=[];S.rt??=0;S.b.forEach(b=>b.h??=0)};
-function newGame(map,seed=Math.random()*999|0){[C,R]=innerWidth<innerHeight?[14,24]:[24,17];const M=MAPS[map];
- S={v:1,map,seed,C,R,t:0,d:0,money:TRAINS?540:240,pat:100,trips:0,lost:0,b:[],e:{},n:{},r:{},st:{},tr:[],rt:0,fast:1,disc:1,calm:1,inc:TRAINS?6:INCOME,home:14,dest:46,rad:4.2,over:false};
+function newGame(map,seed=Math.random()*999|0,grid){[C,R]=grid||(innerWidth<innerHeight?[20,34]:[34,24]);const M=MAPS[map],UNIT=unitOf(C,R);
+ S={v:1,map,seed,C,R,perm:hard,t:0,d:0,money:(TRAINS?540:240)+(hard?80:0),pat:100,trips:0,lost:0,b:[],e:{},n:{},r:{},st:{},tr:[],rt:0,fast:1,disc:1,calm:1,inc:TRAINS?6:INCOME,home:14,dest:46,rad:4.2,over:false};
  cars=[];undo=[];sel=-1;nodeT={};lanes=new Map;resv=new Map;shut=new Set;pops=[];terrain();index();
- const tx=M.at?C/2+M.at[0]*UNIT:C/2,ty=M.at?R*H/2+M.at[1]*UNIT:R*H/2-(map==='golfo'?1.7:0);let bd=1e9;for(let i=0;i<N;i++)if(ter[i]===LAND){const d=(px(i)-tx)**2+(py(i)-ty)**2;if(d<bd){bd=d;S.c=i}}
- while(!spawn(0));for(let k=0;k<3;k++)while(!spawn(-1));cam.auto=true;fit(true);paused=false;ui()}
+ const tx=M.at?C/2+M.at[0]*UNIT:C/2,ty=M.at?R*H/2+M.at[1]*UNIT:R*H/2-(map==='golfo'?R*.1:0);let bd=1e9;for(let i=0;i<N;i++)if(ter[i]===LAND){const d=(px(i)-tx)**2+(py(i)-ty)**2;if(d<bd){bd=d;S.c=i}}
+ while(!spawn(0));for(let k=0;k<3;k++)while(!spawn(-1));applyMode();cam.auto=true;fit(true);paused=false;ui()}
 function spawn(k){const free=[],K=KINDS[k];
  for(let i=0;i<N;i++){if(ter[i]!==LAND&&ter[i]!==HILL||occ[i]||deg[i]||rdeg[i]||dist(i,S.c)>S.rad)continue;let land=0,sea=0;for(let d=0;d<6;d++){const j=nb(i,d);if(j>=0)ter[j]===WATER?sea++:ter[j]===MOUNT||land++}
   if(!land||K?.coast&&!sea)continue;let ok=true;for(const b of S.b){const d=dist(i,b.i);if(d<(k>=0&&b.k>=0?3.4:k>=0||b.k>=0?1.9:.9))ok=false}if(ok)free.push(i)}
@@ -27,9 +27,9 @@ function spawn(k){const free=[],K=KINDS[k];
  let h=0;if(k<0){const d=today(),l=[0,0,0];if(d>=1)l.push(1,1);if(d>=3)l.push(2,2);if(d>=5)l.push(3);h=l[Math.random()*l.length|0]}
  const max=k<0?HOMES[h].max:0;S.b.push({i:free[Math.random()*free.length|0],k,h,wait:0,inc:0,idle:max,max,at:S.t,acc:0});index();return true}
 // Un punto d'interesse apre nella casella libera più vicina al suo posto vero
-function openPoi(){const L=MAPS[S.map].poi||[],q=L.findIndex(p=>!S.b.some(b=>b.name===p[0])&&dist(near1(p),S.c)<S.rad+2);if(q<0)return false;const p=L[q],i=near1(p);if(i<0||Math.hypot(px(i)-C/2-p[1]*UNIT,py(i)-R*H/2-p[2]*UNIT)>3.2)return false;
+function openPoi(){const UNIT=unitOf(C,R);const L=MAPS[S.map].poi||[],q=L.findIndex(p=>!S.b.some(b=>b.name===p[0])&&dist(near1(p),S.c)<S.rad+3.5);if(q<0)return false;const p=L[q],i=near1(p);if(i<0||Math.hypot(px(i)-C/2-p[1]*UNIT,py(i)-R*H/2-p[2]*UNIT)>3.2)return false;
  S.b.push({i,k:8,h:0,name:p[0],form:p[3],wait:0,inc:0,idle:0,max:0,at:S.t,acc:0});index();say('Apre al pubblico: '+p[0]);return true}
-function near1(p){let m=0,bd=1e9;for(let i=0;i<N;i++){if(ter[i]!==LAND&&ter[i]!==HILL||occ[i]||deg[i]||rdeg[i]||S.b.some(b=>dist(b.i,i)<(b.k<0?1.5:2.3)))continue;const d=(px(i)-C/2-p[1]*UNIT)**2+(py(i)-R*H/2-p[2]*UNIT)**2;if(d<bd){bd=d;m=i}}return bd<1e9?m:-1}
+function near1(p){const UNIT=unitOf(C,R);let m=0,bd=1e9;for(let i=0;i<N;i++){if(ter[i]!==LAND&&ter[i]!==HILL||occ[i]||deg[i]||rdeg[i]||S.b.some(b=>dist(b.i,i)<(b.k<0?1.5:2.3)))continue;const d=(px(i)-C/2-p[1]*UNIT)**2+(py(i)-R*H/2-p[2]*UNIT)**2;if(d<bd){bd=d;m=i}}return bd<1e9?m:-1}
 function openPlace(){if((S.turn=(S.turn||0)+1)%2&&openPoi())return true;const c=KINDS.map((K,k)=>[S.b.filter(b=>b.k===k).length+Math.random()*.5,k]).filter(([,k])=>KINDS[k].day<=today()).sort((a,b)=>a[0]-b[0]);
  for(const[,k]of c)if(spawn(k)){say('Nuova apertura: '+KINDS[k].n);return true}return false}
 

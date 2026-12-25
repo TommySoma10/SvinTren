@@ -27,7 +27,7 @@ function longCheck(a,b){const L=dist(a,b),up=tool==='fly'||tool==='rfly';if(a<0|
  return S.e[key(a,b)]||S.r[key(a,b)]?'Esiste già un collegamento':null}
 function longLink(a,b){const no=longCheck(a,b);if(no!==null){if(no)say(no);return}const r=tool in RTIER,t=r?RTIER[tool]:TIER[tool],T=(r?RAIL:ROAD)[t];
  if(pay(price(a,b,T))){(r?S.r:S.e)[key(a,b)]={a:Math.min(a,b),b:Math.max(a,b),t,w:0,h:0,L:dist(a,b)};changed()}}
-function erase(i,tap){if(tool==='rdel'){if(tap&&S.st[i]){delete S.st[i];refund(COST.stop*.7*S.disc);return changed()}for(const{e}of radj[i]){refund(railCost(e)*.7);delete S.r[key(e.a,e.b)]}}
+function erase(i,tap){if(S.perm)return;if(tool==='rdel'){if(tap&&S.st[i]){delete S.st[i];refund(COST.stop*.7*S.disc);return changed()}for(const{e}of radj[i]){refund(railCost(e)*.7);delete S.r[key(e.a,e.b)]}}
  else{if(tap&&S.n[i]){refund(COST[S.n[i].k]*.5*S.disc);delete S.n[i];return changed()}for(const{e}of adj[i]){refund(roadCost(e)*.7);delete S.e[key(e.a,e.b)]}}changed()}
 function control(i,k){
  if(k==='stop'){if(S.st[i])return;if(!rdeg[i])return say('La fermata va su un binario');if(deg[i])return say('Non sopra un passaggio a livello');if(ter[i]===WATER||ter[i]===MOUNT)return say('Serve terreno solido');if(pay(COST.stop*S.disc)){S.st[i]={q:3};changed()}return}
@@ -35,6 +35,6 @@ function control(i,k){
  if(occ[i]||deg[i]<3)return say('Serve un incrocio con almeno tre strade');if(S.n[i]?.k===k){if(k==='light'){sel=i;panel()}return}
  if(pay(COST[k]*S.disc)){S.n[i]=k==='light'?{k,len:4,auto:true}:{k};delete nodeT[i];sel=k==='light'?i:-1;panel();changed()}}
 function changed(){index();reroute();checkTrains();ui()}
-function doUndo(){const u=undo.pop();if(!u)return say('Niente da annullare');for(const k of['e','n','r','st'])S[k]=JSON.parse(u[k]);const bs=new Set(S.b.filter(b=>b.at>u.t).map(b=>b.i));
+function doUndo(){if(S.perm)return say('Modalità indelebile: non si torna indietro');const u=undo.pop();if(!u)return say('Niente da annullare');for(const k of['e','n','r','st'])S[k]=JSON.parse(u[k]);const bs=new Set(S.b.filter(b=>b.at>u.t).map(b=>b.i));
  for(const o of[S.e,S.r])for(const k in o)if(bs.has(o[k].a)||bs.has(o[k].b))delete o[k];if(u.train)S.tr=S.tr.filter(t=>t.u!==u.train);S.money=Math.max(0,S.money+u.m);sel=-1;panel();changed()}
 function finish(){if(stroke?.ch){stroke.t=S.t;undo.push(stroke);if(undo.length>40)undo.shift()}stroke=null;lastHex=-1;aim=-1}

@@ -23,16 +23,20 @@ rail:[
  T('rdel','Demolisci','+70%','M5 5l14 14M19 5 5 19','tocca o trascina sui binari')]};
 const SAVE=TRAINS?'svintren-save':'svincolo-save',BEST=TRAINS?'svintren-best-':'svincolo-best-';
 const POL=[['Fondo straordinario','+130 fondi, subito.',()=>S.money+=130],['Garage in più','Una macchina in più in ogni casa esistente.',()=>S.b.forEach(b=>{if(b.k<0){b.max++;b.idle++}})],['Asfalto nuovo','Le auto viaggiano il 10% più veloci.',()=>S.fast*=1.1],['Assemblea pubblica','+35 punti di pazienza.',()=>S.pat=Math.min(100,S.pat+35)],['Cantieri a sconto','Costruire costa il 20% in meno, per sempre.',()=>S.disc*=.8],['Orari flessibili','La domanda cala del 12%.',()=>S.calm*=.88],['Tariffa di transito','+1 fondo per ogni viaggio.',()=>S.inc++],['Biglietto gratuito','Tutte le fermate si riempiono di passeggeri e ricevi 60 fondi.',()=>{S.money+=60;for(const i in S.st)S.st[i].q=24}]].filter(p=>!(TRAINS?['Garage in più','Asfalto nuovo']:['Biglietto gratuito']).includes(p[0]));
+// Modalità indelebile: niente demolizioni né annulla, per tutta la partita (S.perm)
+const MODEKEY=TRAINS?'svintren-hard':'svincolo-hard',tools=()=>TOOLS[net].filter(o=>!(S?.perm&&o.t.endsWith('del')));
+let hard=false;
+function applyMode(){$('undo').hidden=!!S.perm;setNet(net)}
 function say(t){$('msg').textContent=t;$('msg').hidden=false;msgT=3.2}
 function ui(){if(!S)return;const h=hour(),m=Math.floor(h%1*6)*10;$('day').textContent='Giorno '+((S.d||0)+1);$('clock').textContent=String(h|0).padStart(2,'0')+':'+String(m).padStart(2,'0');
- $('pat').style.width=S.pat+'%';$('pat').style.background=S.pat<30?'#ff4a4a':S.pat<60?'#ffc93d':'#7fdc8a';$('patT').textContent='Pazienza '+Math.ceil(S.pat)+'%';$('money').textContent=Math.floor(S.money);$('trips').textContent=S.trips;
+ $('pat').style.width=S.pat+'%';$('pat').style.background=S.pat<30?'#ff4a4a':S.pat<60?'#ffc93d':'#7fdc8a';$('patT').textContent='Pazienza '+Math.ceil(S.pat)+'%'+(S.perm?', indelebile':'');$('money').textContent=Math.floor(S.money);$('trips').textContent=S.trips;
  $('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'Riprendi':'Pausa';
  const ks=[...new Set(S.b.filter(b=>b.k>=0).map(b=>b.k))].sort(),j=ks.join();
  if(j!==foreK){foreK=j;$('fore').innerHTML=ks.map(k=>`<path d="${Array.from({length:49},(_,q)=>(q?'L':'M')+q*5+' '+(38-Math.min(1.3,peak(k,q/2))*28).toFixed(1)).join('')}" fill="none" stroke="${KINDS[k].c}" stroke-width="3" vector-effect="non-scaling-stroke"/>`).join('')+'<line id="cur" y1="-2" y2="41" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke"/>'}
  $('cur').setAttribute('transform',`translate(${h*10} 0)`);
  $('keys').innerHTML='<span>Più richiesti ora</span>'+ks.slice().sort((a,b)=>peak(b,h)-peak(a,h)).slice(0,3).map(k=>`<b style="color:${KINDS[k].c}">${KINDS[k].n}</b>`).join('')}
 function setTool(t,hint){tool=t;document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t!=='light'){sel=-1;panel()}if(hint){const o=TOOLS[net].find(x=>x.t===t);say(o.n+': '+o.h)}}
-function setNet(n){net=n; $('tools').innerHTML=TOOLS[n].map((o,i)=>`<button data-t="${o.t}" title="${o.n} (tasto ${(i+1)%10})" aria-label="${o.n}, ${o.c}"><svg viewBox="0 0 24 24"><path d="${o.d}"/></svg><span>${o.n}<br></span><small>${o.c}</small></button>`).join('');setTool(TOOLS[n][0].t);bars()}
+function setNet(n){net=n; $('tools').innerHTML=tools().map((o,i)=>`<button data-t="${o.t}" title="${o.n} (tasto ${(i+1)%10})" aria-label="${o.n}, ${o.c}"><svg viewBox="0 0 24 24"><path d="${o.d}"/></svg><span>${o.n}<br></span><small>${o.c}</small></button>`).join('');setTool(TOOLS[n][0].t);bars()}
 $('tools').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t,true)};
 function panel(){const p=$('light'),n=S?.n[sel];p.hidden=!n||n.k!=='light';if(p.hidden){sel=-1;return}
  p.innerHTML=`<label for="len"><b>Durata del verde</b><b id="lenT">${n.len} s</b></label><input id="len" type="range" min="2" max="10" step="1" value="${n.len}"><div class="row"><button id="auto" aria-pressed="${!!n.auto}">Segue le code</button><button id="ok">Chiudi</button></div>`;
@@ -53,29 +57,29 @@ function up(e,cancel){pts.delete(e.pointerId);if(pts.size)return;if(!pinch&&stro
 cv.addEventListener('pointerup',e=>up(e));cv.addEventListener('pointercancel',e=>up(e,true));cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();const x=wx(e.clientX),y=wy(e.clientY);cam.auto=false;cam.z=zoom(cam.z*Math.exp(-e.deltaY*.0012));cam.x=x-(e.clientX-W/2)/cam.z;cam.y=y-(e.clientY-HH/2)/cam.z},{passive:false});
 addEventListener('resize',size);
-addEventListener('keydown',e=>{if(modal||e.target.tagName==='INPUT'||e.ctrlKey&&e.key!=='z'||e.metaKey&&e.key!=='z')return;const k=e.key.toLowerCase();if(/^[0-9]$/.test(k)){const o=TOOLS[net][(+k+9)%10];if(o)setTool(o.t,true)}else if(k===' '){e.preventDefault();$('pause').click()}else if(k==='z')doUndo();else if(k==='t')$('heat')?.click();else if(k==='v')$('speed').click();else if(k==='f')cam.auto=true});
+addEventListener('keydown',e=>{if(modal||e.target.tagName==='INPUT'||e.ctrlKey&&e.key!=='z'||e.metaKey&&e.key!=='z')return;const k=e.key.toLowerCase();if(/^[0-9]$/.test(k)){const o=tools()[(+k+9)%10];if(o)setTool(o.t,true)}else if(k===' '){e.preventDefault();$('pause').click()}else if(k==='z')doUndo();else if(k==='t')$('heat')?.click();else if(k==='v')$('speed').click();else if(k==='f')cam.auto=true});
 $('pause').onclick=()=>{paused=!paused;ui()};$('speed').onclick=()=>{speed=speed%3+1;$('speed').textContent=speed+'×'};if($('heat'))$('heat').onclick=()=>{heat=!heat;$('heat').setAttribute('aria-pressed',heat)};$('undo').onclick=doUndo;$('menu').onclick=()=>start(true);
 // ── Finestre e salvataggi
 function show(html,wide){modal=true;sel=-1;panel();$('card').className='card'+(wide?' wide':'');$('card').innerHTML=html;$('modal').hidden=false;$('modal').scrollTop=0;$('card').querySelector('button')?.focus({preventScroll:true})}
 function hide(){modal=false;$('modal').hidden=true}
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
 const pack=()=>S&&!S.over?JSON.parse(JSON.stringify(S)):null,save=()=>{const p=pack();if(p&&p.t>0)store(SAVE,JSON.stringify(p))};
-function load(p){if(p?.v!==1||!MAPS[p.map])return false;S=p;C=S.C;R=S.R;upgrade();terrain();cars=[];undo=[];nodeT={};lanes=new Map;S.b.forEach(b=>{b.inc=0;b.idle=b.max});index();checkTrains();cam.auto=true;fit(true);paused=true;ui();return true}
-const best=m=>+(store(BEST+m)||0);
-function thumb(c){const f=terrainOf(c.dataset.p,7,24,17),x=c.getContext('2d');x.fillStyle='#2f9d9c';x.fillRect(0,0,240,140);for(let r=-1;r<18;r++)for(let q=-1;q<25;q++){const t=f(q,r);if(t===WATER)continue;x.fillStyle=['#f4c979','#5fa56b','','#8f6248','#d29c4a','#9dbd86'][t];x.beginPath();x.arc((q+(r&1)*.5+.3)*9.9,(r*H+.5)*9.9,6,0,TAU);x.fill()}}
+function load(p){if(p?.v!==1||!MAPS[p.map])return false;S=p;C=S.C;R=S.R;upgrade();terrain();cars=[];undo=[];nodeT={};applyMode();lanes=new Map;S.b.forEach(b=>{b.inc=0;b.idle=b.max});index();checkTrains();cam.auto=true;fit(true);paused=true;ui();return true}
+const best=m=>+(store(BEST+(hard?'hard-':'')+m)||0);
+function thumb(c){const f=terrainOf(c.dataset.p,7,34,24),x=c.getContext('2d');x.fillStyle='#2f9d9c';x.fillRect(0,0,240,140);for(let r=-1;r<25;r++)for(let q=-1;q<36;q++){const t=f(q,r);if(t===WATER)continue;x.fillStyle=['#f4c979','#5fa56b','','#8f6248','#d29c4a','#9dbd86'][t];x.beginPath();x.arc((q+(r&1)*.5+.3)*7,(r*H+.2)*7,4.3,0,TAU);x.fill()}}
 const TIME=`La domanda segue l'orologio. Oltre ${CAP} persone in attesa la pazienza cala, e a zero hai perso l'incarico.`,FAME='Nelle città vere aprono via via i punti d\'interesse, affollati a metà mattina e nel pomeriggio.';
 const HOWA=['Trascina da una casa a un luogo per collegarli. Ogni casa manda le sue auto dove serve.',TIME,'Gli incroci rallentano tutti: usa rotatorie, semafori, autostrade e cavalcavia.','In acqua la strada diventa un ponte, sui monti una salita lenta a tornanti: le gallerie costano di più ma corrono.',FAME];
 const HOWR=['Posa i binari, metti una fermata vicino alle case e una vicino ai luoghi, poi tocca una fermata con lo strumento Treno.','Ogni fermata serve gli edifici nel cerchio rosso. Il numero sopra dice quanti passeggeri aspettano.',TIME,`Un treno porta ${SEATS} persone. Sul binario semplice passa un treno alla volta, sul doppio uno per senso.`,FAME];
 function start(inGame){save();const has=inGame||!!store(SAVE),cards=real=>Object.entries(MAPS).filter(([,m])=>!!m.real===real).map(([k,m])=>`<button data-m="${k}"><canvas data-p="${k}" width="240" height="140"></canvas><b>${m.n}</b><span>${m.d}</span>${best(k)?`<span>Record: ${best(k)} viaggi</span>`:''}</button>`).join('');
  show(`<h1>${TRAINS?'SvinTren':'Svincolo'}</h1><p>${TRAINS?'Una città senza auto: tutti aspettano il treno. Posa i binari e portali dove vogliono andare.':'La città cresce senza chiedere permesso. Tu disegni le strade e fai scorrere il traffico.'}</p>${has?'<button class="go" id="resume">Riprendi la partita</button>':''}
- <h3>Luoghi veri, semplificati</h3><div class="pick maps">${cards(true)}</div><h3>Luoghi inventati</h3><div class="pick maps">${cards(false)}</div>
+ <h3>Modalità</h3><div class="row mode"><button id="classic" aria-pressed="${!hard}"><b>Classica</b> Puoi demolire e annullare</button><button id="hard" aria-pressed="${hard}"><b>Indelebile</b> Quello che costruisci resta per sempre. Parti con 80 fondi in più</button></div><h3>Luoghi veri, semplificati</h3><div class="pick maps">${cards(true)}</div><h3>Luoghi inventati</h3><div class="pick maps">${cards(false)}</div>
  <h3>Come si gioca</h3><ul>${(TRAINS?HOWR:HOWA).map(x=>`<li>${x}</li>`).join('')}</ul>`,true);
- $('card').querySelectorAll('canvas').forEach(thumb);
+ $('card').querySelectorAll('canvas').forEach(thumb);for(const[i,v]of[['classic',false],['hard',true]])$(i).onclick=()=>{hard=v;store(MODEKEY,v?'1':null);start(inGame);$(i).focus({preventScroll:true})};
  if(has)$('resume').onclick=()=>{if(!inGame){let p;try{p=JSON.parse(store(SAVE))}catch{}if(!load(p))return}hide();if(!inGame)say('Partita in pausa: premi Riprendi')};
  $('card').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{newGame(b.dataset.m);hide();say(TRAINS?'Posa i binari fra le case e l\'officina, poi due fermate e un treno':'Trascina dalle case all\'officina')})}
 function council(){const o=POL.slice().sort(()=>Math.random()-.5).slice(0,3);show(`<h2>Giorno ${S.d+1}</h2><p>${S.trips} viaggi finora. Il consiglio versa 40 fondi e approva una delibera: quale?</p><div class="pick">${o.map((p,i)=>`<button data-i="${i}"><b>${p[0]}</b><span>${p[1]}</span></button>`).join('')}</div>`);
  $('card').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{o[b.dataset.i][2]();hide();ui();save()})}
-function end(){const b=best(S.map),rec=S.trips>b;if(rec)store(BEST+S.map,S.trips);store(SAVE,null);
+function end(){hard=!!S.perm;const b=best(S.map),rec=S.trips>b;if(rec)store(BEST+(hard?'hard-':'')+S.map,S.trips);store(SAVE,null);
  const w=S.b.filter(x=>x.k>=0).sort((a,b)=>b.wait-a.wait)[0];show(`<h2>La città ha perso la pazienza</h2><p>Hai completato <b>${S.trips} viaggi</b> in ${(S.d||0)+1} giorni${rec?'. È il tuo nuovo record su questa mappa':'. Il record è '+b}. Il punto più critico: ${w.name||KINDS[w.k].n.toLowerCase()}, con ${w.wait} persone in attesa.</p><div class="row"><button class="go" id="again">Rigioca</button><button id="other">Cambia mappa</button></div>`);
  $('again').onclick=()=>{newGame(S.map);hide()};$('other').onclick=()=>start()}
 // ── Ciclo
@@ -83,5 +87,5 @@ let prev=0,uiT=0;
 function frame(now){const dt=Math.min(.05,Math.max(0,(now-prev)/1000));prev=now;if(S){if(!paused&&!modal&&!S.over)for(let k=0;k<speed*2&&!modal;k++)step(dt/2);
  pops.forEach(p=>p.t-=dt);pops=pops.filter(p=>p.t>0);if(!stroke)fit(matchMedia('(prefers-reduced-motion:reduce)').matches);if((uiT-=dt)<0){uiT=.15;ui()}draw()}if(msgT>0&&(msgT-=dt)<=0)$('msg').hidden=true;requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(S&&!modal){paused=true;ui()}}});
-function boot(d){setNet(TRAINS?'rail':'road');size();const p=d?.game;if(p&&load(p)){hide();say('Partita in pausa: premi Riprendi')}else{newGame('napoli',7);start()}requestAnimationFrame(frame)}
+function boot(d){hard=!!store(MODEKEY);setNet(TRAINS?'rail':'road');size();const p=d?.game;if(p&&load(p)){hide();say('Partita in pausa: premi Riprendi')}else{newGame('napoli',7);start()}requestAnimationFrame(frame)}
 const hot=self.claude?.hot;hot?.snapshot(()=>({game:pack()}));hot?.ready?hot.ready(boot):boot(hot?.data);
