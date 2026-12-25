@@ -17,9 +17,11 @@ Le città vere sono versioni semplificate, disegnate a mano: fiumi, coste, rilie
 - **Traffico**: Scorrevole, Normale, Intenso, Caos. Ogni livello ha i suoi record
 - **Obiettivi**: tre stelle per città
 - **Eventi** dal secondo giorno: pioggia, sciopero, partita allo stadio, cantiere
-- **Mezzi uno per uno**: tocca un treno, un autobus o un tram per scegliere dove va, fermarlo o venderlo; ai treni si aggiungono vagoni
+- **Mezzi uno per uno**: tocca un treno, un autobus o un tram per scegliere dove va, fermarlo o venderlo; ai treni si aggiungono carrozze
 - **Sfida del giorno**: stessa città e stessa partenza per tutti. La classifica condivisa funziona solo nella pagina su claude.ai
 - **Suoni e musica** generati dal browser, senza file. Il tasto M li spegne
+
+In SvinTren ogni passeggero ha una meta. I treni viaggiano su linee; dove due linee si incontrano nasce un interscambio, che si amplia con binari, banchine e sottopassi. I treni si compongono: tre locomotive e quattro tipi di carrozza, con peso, posti e tempi di sosta diversi. In Talpa le stazioni con più linee diventano grandi interscambi.
 
 Svincolo ha anche autobus e tram, nella scheda "Bus e tram".
 
@@ -28,6 +30,7 @@ Svincolo ha anche autobus e tram, nella scheda "Bus e tram".
 - `js/common.js`: traffico, eventi, obiettivi, sfida del giorno, classifica, suoni
 - `js/world.js`: le 60 città del mondo
 - `js/fleet.js`: autobus, tram, gestione dei mezzi, eventi e obiettivi di Svincolo e SvinTren
+- `js/rail.js`: linee, passeggeri, interscambi e carrozze di SvinTren
 - `js/data.js`: terreni, strade, ferrovie, edifici, città e punti d'interesse
 - `js/sim.js`: percorsi, auto, treni, domanda
 - `js/build.js`: costruzione, prezzi, annullamento
@@ -42,6 +45,7 @@ Servono Node e Playwright.
 ```
 node test/ui.js [cartella screenshot] [auto|treni|metro]       # prove con input reali sui tre giochi
 node test/extra.js auto|treni|metro         # traffico, sfida, stelle, mezzi, eventi, tutte le città
+node test/rail.js                           # linee, cambi, carrozze, vecchi salvataggi
 node test/board.js                          # classifica con un archivio finto
 node test/maps.js                           # geografia di tutte le mappe
 node test/levels.js                         # effetto dei livelli di traffico

@@ -10,7 +10,7 @@ let G={};                                     // descrizione del gioco: {id, nam
 
 // ── Livelli di traffico. m = domanda, cars = auto in più per casa, cap = tolleranza in più, ev = eventi al giorno
 const LV=[{n:'Scorrevole',d:'Domanda ridotta del 40%',m:.6,cars:0,cap:0,money:0,ev:1},{n:'Normale',d:'La città di sempre',m:1,cars:0,cap:0,money:0,ev:1},{n:'Intenso',d:'Il 50% di gente in più, 80 fondi in più',m:1.5,cars:1,cap:3,money:80,ev:1},{n:'Caos',d:'Più del doppio della gente, due eventi al giorno, 180 fondi in più',m:2.1,cars:2,cap:7,money:180,ev:2}];
-let level=1;const lv=()=>LV[S?.lv??1],key=(map,perm,l)=>`${G.id}-best-${perm?'hard-':''}${l!==1?'lv'+l+'-':''}${map}`;
+let level=1;const lv=()=>LV[S?.lv??1],key=(map,perm,l)=>`${G.id}-best${G.rec||''}-${perm?'hard-':''}${l!==1?'lv'+l+'-':''}${map}`;
 const fill=s=>{s.lv??=1;s.rs??=hash(s.seed);s.used??=0;s.ev??=null;s.plan??=[];s.cap??=8;return s};
 const begin=(s,daily)=>{s.lv=daily?daily.lv:level;s.rs=hash(s.seed+'|'+(s.map||s.city));s.used=0;s.ev=null;s.plan=[];s.cap=8+LV[s.lv].cap;s.money+=LV[s.lv].money;if(daily){s.daily=daily.date;s.perm=false}return s};
 
@@ -24,7 +24,7 @@ function tick(){if(S.ev&&S.t>=S.ev.end){const e=S.ev;S.ev=null;G.events[e.k].sto
 function badge(){const b=el('event');b.hidden=!S?.ev;if(S?.ev)b.querySelector('b').textContent=G.events[S.ev.k].n}
 
 // ── Obiettivi: tre stelle per città
-const starKey=m=>G.id+'-stars-'+m,stars=m=>+(mem(starKey(m))||0),count=n=>(n&1)+(n>>1&1)+(n>>2&1);
+const starKey=m=>G.id+'-stars'+(G.rec||'')+'-'+m,stars=m=>+(mem(starKey(m))||0),count=n=>(n&1)+(n>>1&1)+(n>>2&1);
 const STAR='M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.200l1.5-7L2 9.400l7-.8z',star=(on,s=20)=>`<svg class="star" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${STAR}" fill="${on?'#ffc93d':'#1d1026'}" stroke="${on?'#ffc93d':'#8d739b'}" stroke-width="1.5"/></svg>`,row=m=>[1,2,4].map(b=>star(stars(m)&b)).join('');
 let goalMap='',goals=[];const goalsFor=m=>{const r=rng(m+G.id);return G.goals(m,l=>l[r()*l.length|0])},current=()=>{const m=S.map||S.city;if(m!==goalMap){goalMap=m;goals=goalsFor(m)}return goals};
 function check(){const m=S.map||S.city;current().forEach((q,i)=>{const[a,b]=q.v();if(a<b||q.bad?.())return;const old=stars(m);if(old&1<<i)return;mem(starKey(m),old|1<<i);say('Stella conquistata: '+q.n);fx('star');side()});

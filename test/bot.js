@@ -13,6 +13,6 @@ for(const seed of[3,11])for(const train of[process.argv[4]==='treni'])console.lo
    if(n%150==0&&S.money>200){let m=-1,mh=1.5;for(const k in S.e){const e=S.e[k];for(const i of[e.a,e.b])if(e.h>mh&&deg[i]>2&&!S.n[i]&&!occ[i]){mh=e.h;m=i}}if(m>=0)tap(m,n%300?'round':'light');else for(const k in S.e){const e=S.e[k];if(e.h>2&&e.t<3&&S.money>200)q(e.a,e.b,['viale','sup','auto'][e.t])}}
   }
   if(train&&n%90==0)railBot();
-  peakCars=Math.max(peakCars,cars.length);if(!S.over)S.b.forEach((b,i)=>{if(b.k<0&&b.idle+cars.filter(c=>c.home===i).length!==b.max||b.k>=0&&b.inc!==cars.filter(c=>c.dest===i&&!c.back).length)bad++})}
- return JSON.stringify({map,seed,train:S.tr.length,over:S.over,day:+(S.t/75).toFixed(1),trips:S.trips,byRail:S.rt,lost:S.lost,money:S.money|0,b:S.b.length,peakCars,bad})},[process.argv[2]||'golfo',seed,train,+process.argv[3]||15]));
+  peakCars=Math.max(peakCars,cars.length);if(!S.over&&train){const c=S.b.map(()=>0);for(const l of[...Object.values(S.st).map(s=>s.p),...S.tr.map(t=>t.pax)])for(const d of l)c[d]++;S.b.forEach((b,i)=>{if(b.k>=0&&b.inc!==c[i])bad++});if(S.tr.some(t=>t.pax.length>seatsT(t)))bad++}else if(!S.over)S.b.forEach((b,i)=>{if(b.k<0&&b.idle+cars.filter(c=>c.home===i).length!==b.max||b.k>=0&&b.inc!==cars.filter(c=>c.dest===i&&!c.back).length)bad++})}
+ return JSON.stringify({map,seed,train:S.tr.length,over:S.over,day:+(S.t/75).toFixed(1),trips:S.trips,tf:S.tf,lines:S.ln?.length,byRail:S.rt,lost:S.lost,money:S.money|0,b:S.b.length,peakCars,bad})},[process.argv[2]||'golfo',seed,train,+process.argv[3]||15]));
 await p.evaluate(()=>{hide();});await b.close()})()

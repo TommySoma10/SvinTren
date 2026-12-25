@@ -14,9 +14,9 @@ function index(){rev++;occ={};S.b.forEach(b=>occ[b.i]=b);const mk=()=>Array.from
   if(e.w>=0){out[e.a].push({to:e.b,e});inn[e.b].push({to:e.a,e})}if(e.w<=0){out[e.b].push({to:e.a,e});inn[e.a].push({to:e.b,e})}}
  for(const k in S.r){const e=S.r[k];e.L??=1;e.k=e.t>2?1:Math.min(TSLOW[ter[e.a]],TSLOW[ter[e.b]]);radj[e.a].push({to:e.b,e});radj[e.b].push({to:e.a,e})}
  deg=adj.map(l=>l.length);rdeg=radj.map(l=>l.length);for(const i in S.n)if(!deg[i])delete S.n[i];for(const i in S.st)if(!rdeg[i])delete S.st[i];for(const i in S.bs)if(!deg[i]||occ[i])delete S.bs[i]}
-const upgrade=()=>{S.r??={};S.st??={};S.tr??=[];S.rt??=0;S.bs??={};S.bus??=[];S.b.forEach(b=>b.h??=0);for(const i in S.st)S.st[i].l??=letter(S.st);S.tr.forEach((t,i)=>{t.u??=S.uid=(S.uid||0)+1;t.past??=t.prev!=null?[t.prev]:[]});Kit.fill(S)};
+const upgrade=()=>{S.r??={};S.st??={};S.tr??=[];S.rt??=0;S.bs??={};S.bus??=[];S.b.forEach(b=>b.h??=0);for(const i in S.st)S.st[i].l??=letter(S.st);S.tr.forEach((t,i)=>{t.u??=S.uid=(S.uid||0)+1;t.past??=t.prev!=null?[t.prev]:[]});Kit.fill(S);railUpgrade()};
 function newGame(map,seed=Math.random()*999|0,grid,daily){[C,R]=grid||(innerWidth<innerHeight?[20,34]:[34,24]);const M=MAPS[map],UNIT=unitOf(C,R);
- S={v:1,map,seed,C,R,perm:hard,t:0,d:0,money:(TRAINS?540:240)+(hard?80:0),pat:100,trips:0,lost:0,b:[],e:{},n:{},r:{},st:{},tr:[],bs:{},bus:[],rt:0,fast:1,disc:1,calm:1,inc:TRAINS?6:INCOME,home:14,dest:46,rad:4.2,over:false};Kit.begin(S,daily);vsel=0;Kit.panel('');
+ S={v:1,map,seed,C,R,perm:hard,t:0,d:0,money:(TRAINS?640:240)+(hard?80:0),pat:100,trips:0,lost:0,b:[],e:{},n:{},r:{},st:{},tr:[],ln:[],bs:{},bus:[],rt:0,fast:1,disc:1,calm:1,inc:TRAINS?8:INCOME,home:14,dest:46,rad:4.2,over:false};Kit.begin(S,daily);vsel=0;lsel=0;stSel=-1;genT=0;relines();Kit.panel('');
  cars=[];undo=[];sel=-1;nodeT={};lanes=new Map;resv=new Map;shut=new Set;pops=[];terrain();index();
  const tx=M.at?C/2+M.at[0]*UNIT:C/2,ty=M.at?R*H/2+M.at[1]*UNIT:R*H/2-(map==='golfo'?R*.1:0);let bd=1e9;for(let i=0;i<N;i++)if(ter[i]===LAND){const d=(px(i)-tx)**2+(py(i)-ty)**2;if(d<bd){bd=d;S.c=i}}
  while(!spawn(0));for(let k=0;k<3;k++)while(!spawn(-1));applyMode();cam.auto=true;fit(true);paused=false;ui()}
@@ -86,39 +86,12 @@ function phase(i,n,dt){n.g??=0;n.left??=n.len;n.gap=(n.gap||0)-dt;n.left-=dt;con
  if(n.left<=0||!ax.includes(n.g)||(n.auto&&n.left<n.len-1&&!q(n.g)&&ax.some(q))){let g=ax[(ax.indexOf(n.g)+1)%ax.length];if(n.auto){const o=ax.filter(x=>x!==n.g).sort((a,b)=>q(b)-q(a));if(o.length&&q(o[0]))g=o[0];else if(q(n.g))g=n.g}
   if(g!==n.g)n.gap=.5;n.g=g;n.left=n.len}}
 
-// ── Treni. Un treno prenota tutto il percorso fino alla fermata dopo, così non può nascere uno stallo.
-const redge=(a,b)=>S.r[key(a,b)],served=(st,home)=>S.b.filter(b=>(b.k<0)===home&&dist(b.i,st)<=REACH);
-const bit=(e,a,b)=>RAIL[e.t].two?(a<b?1:2):3;
-const wagons=t=>((t.c||3)-1)*WAGON;
-function book(t){for(let j=0;j<t.p.length-1;j++){if(t.cum[j+1]<t.d-wagons(t))continue;const e=redge(t.p[j],t.p[j+1]),k=key(e.a,e.b);resv.set(k,(resv.get(k)||0)|bit(e,t.p[j],t.p[j+1]))}}
-function depart(t){if(holds(t,S.st[t.at])){t.w=.5;return}const go=allowed(t),r=search(t.at,radj,(a,b,e)=>e.L/rvel(e),()=>false);let best=null;
- // La meta resta la stessa finché non è raggiunta: se il binario è occupato si aspetta, ma non per sempre
- const can=go.filter(s=>s!==t.at&&r.D[s]<1e9);if(!can.includes(t.goal)){t.goal=null;t.gw=0}
- const l=can.sort((a,b)=>score(t,a)-score(t,b));if(t.goal==null)t.goal=l[0]??null;
- for(const s of (t.gw||0)<9?[t.goal]:l){if(s==null)break;let p=walk(r.F,s).reverse();const cut=p.findIndex((n,j)=>j&&go.includes(n));p=p.slice(0,cut+1);
-  if(!p.some((n,j)=>j<p.length-1&&(resv.get(key(n,p[j+1]))||0)&bit(redge(n,p[j+1]),n,p[j+1]))){best=p;t.goal=s;break}}
- if(!best)t.gw=(t.gw||0)+.5;else t.gw=0;
- if(!best){t.w=.5;return}board(t,S.st[t.at]);t.hw=0;
- // La coda resta sui binari già percorsi, se il treno non inverte la marcia
- let past=t.past||[];if(past[past.length-1]===best[1])past=[];let q=past.length;while(q&&redge(past[q-1],past[q]??t.at))q--;past=past.slice(q);
- t.p=[...past,...best];t.cum=[0];for(let j=1;j<t.p.length;j++)t.cum[j]=t.cum[j-1]+redge(t.p[j-1],t.p[j]).L;
- t.i=past.length;t.d=past.length?t.cum[t.i]:Math.min(wagons(t),t.cum[t.cum.length-1]-.05);while(t.i<t.p.length-2&&t.d>=t.cum[t.i+1])t.i++;t.v=0;book(t)}
-function arrive(t){const s=t.p[t.p.length-1];t.past=t.p.slice(-5,-1);t.prev=t.p[t.p.length-2];t.at=s;t.p=null;if(t.goal===s)t.goal=null;swap(t,s,S.st[s]);t.w=1.5}
-function rail(dt){for(const s in S.st){const st=S.st[s];st.q=Math.min(24,st.q+served(+s,true).reduce((q,b)=>q+b.max,0)*.06*dt)}
- resv=new Map;shut=new Set;for(const t of S.tr)if(t.p){book(t);t.p.forEach((n,j)=>{const g=t.cum[j]-t.d;if(g<1.7&&g>-.3-wagons(t))shut.add(n)})}
- for(const t of S.tr){if(!t.p){if((t.w-=dt)<=0)depart(t);continue}
-  const e=redge(t.p[t.i],t.p[t.i+1]),rest=t.cum[t.cum.length-1]-t.d;t.v=Math.min(rvel(e)*(Kit.on('strike')?.5:Kit.on('rain')?.8:1)*(S.ev?.e===key(e.a,e.b)?.25:1),t.v+1.5*dt,Math.sqrt(3.2*Math.max(0,rest))+.12);t.d+=t.v*dt;
-  while(t.i<t.p.length-2&&t.d>=t.cum[t.i+1])t.i++;if(rest<=.02)arrive(t)}}
-// Dopo una modifica ai binari: i treni senza percorso tornano a una fermata, o vengono rimborsati
-function checkTrains(){const st=Object.keys(S.st).map(Number);S.tr=S.tr.filter(t=>{if(t.p?S.st[t.p[t.p.length-1]]&&t.p.every((n,j)=>!j||redge(t.p[j-1],n)):S.st[t.at]){if(t.prev!=null&&!t.p&&!redge(t.prev,t.at))t.prev=null,t.past=[];return true}
-  if(!st.length){S.money+=60;return false}Object.assign(t,{p:null,at:st[0],prev:null,past:[],w:1});return true})}
-
 // ── Un passo di simulazione
 function step(dt){S.t+=dt;Kit.tick();if(!S.over)S.mt=Math.max(S.mt||0,S.tr.length);const day=today(),h=hour(),m=Kit.lv().m,crowd=Kit.on('match')?S.b[S.ev.b]:null;
- for(const b of S.b)if(b.k>=0&&S.t-b.at>8){b.acc+=dt*(.05+.34*peak(b.k,h))*(1+.2*day+.035*day*day)*S.calm*m*(TRAINS?.27+.08*day:1)+(b===crowd?dt*(TRAINS?.3:.6)*m:0);while(b.acc>=1){b.acc--;b.wait++}}
+ for(const b of S.b)if(b.k>=0&&S.t-b.at>8){b.acc+=dt*(.05+.34*peak(b.k,h))*(1+.2*day+.035*day*day)*S.calm*m*(TRAINS?.3+.05*day:1)+(b===crowd?dt*(TRAINS?.3:.6)*m:0);const far=TRAINS&&!Object.keys(S.st).some(s=>dist(+s,b.i)<=REACH);while(b.acc>=(far?2:1)){b.acc-=far?2:1;if(!far||b.wait<=S.cap)b.wait++}}
  let over=0;for(const b of S.b)if(b.wait>S.cap)over+=Math.min(b.wait-S.cap,8)*(b.k===4?1.5:1);
  S.pat=Math.min(100,S.pat+(over?-.16*over-.25:.55)*dt);if(S.pat<=0){S.pat=0;S.over=true;end();return}
  if((S.home-=dt)<0)S.home=spawn(-1)?Math.max(9,17-day*.5)/(.6+.4*m)*(S.b[S.b.length-1].max/2)**.7:2;
  if((S.dest-=dt)<0)S.dest=openPlace()?48+Kit.rnd()*14:2;
  S.rad=Math.min(Math.max(C,R)*.62,S.rad+dt*.02);if(TRAINS)rail(dt);else drive(dt);
- const D=Math.floor((S.t/DAY*24+6)/24);if(D>(S.d||0)){S.d=D;S.money+=40;Kit.dawn();council();save()}}
+ const D=Math.floor((S.t/DAY*24+6)/24);if(D>(S.d||0)){S.d=D;S.money+=TRAINS?70:40;Kit.dawn();council();save()}}

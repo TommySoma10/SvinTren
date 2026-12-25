@@ -63,3 +63,5 @@ button[aria-pressed=true]{background:var(--sun);color:#2b1836}
 @media(min-width:861px) and (max-width:1400px){.tools{order:3}.tabs{flex-direction:row}.tabs button{height:44px}.run button{height:44px}}
 @media(max-width:600px){.daily{grid-template-columns:1fr}#fleet{max-height:40vh}}
 #msg{z-index:2}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 9px}.opts.one{grid-template-columns:1fr}.opts button{padding:6px 9px;text-align:left;font-size:14px;font-weight:600;line-height:1.2}.opts button:disabled{opacity:.55;cursor:default}.opts small{font-weight:400;line-height:1.25}
+.chips i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:6px}.car{padding:9px 11px;font-size:14px;background:#241531;border-radius:12px}
