@@ -25,7 +25,7 @@ function badge(){const b=el('event');b.hidden=!S?.ev;if(S?.ev)b.querySelector('b
 
 // ── Obiettivi: tre stelle per città
 const starKey=m=>G.id+'-stars'+(G.rec||'')+'-'+m,stars=m=>+(mem(starKey(m))||0),count=n=>(n&1)+(n>>1&1)+(n>>2&1);
-const STAR='M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.200l1.5-7L2 9.400l7-.8z',star=(on,s=20)=>`<svg class="star" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${STAR}" fill="${on?'#ffc93d':'#1d1026'}" stroke="${on?'#ffc93d':'#8d739b'}" stroke-width="1.5"/></svg>`,row=m=>[1,2,4].map(b=>star(stars(m)&b)).join('');
+const STAR='M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.200l1.5-7L2 9.400l7-.8z',star=(on,s=20)=>`<svg class="star" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${STAR}" fill="${on?'#ffc21a':'#e6ebe9'}" stroke="${on?'#c98a00':'#a5b1af'}" stroke-width="1.5"/></svg>`,row=m=>[1,2,4].map(b=>star(stars(m)&b)).join('');
 let goalMap='',goals=[];const goalsFor=m=>{const r=rng(m+G.id);return G.goals(m,l=>l[r()*l.length|0])},current=()=>{const m=S.map||S.city;if(m!==goalMap){goalMap=m;goals=goalsFor(m)}return goals};
 function check(){const m=S.map||S.city;current().forEach((q,i)=>{const[a,b]=q.v();if(a<b||q.bad?.())return;const old=stars(m);if(old&1<<i)return;mem(starKey(m),old|1<<i);say('Stella conquistata: '+q.n);fx('star');side()});
  if(S.daily&&S.trips>+(mem(G.id+'-daily-'+S.daily)||0))mem(G.id+'-daily-'+S.daily,S.trips)}

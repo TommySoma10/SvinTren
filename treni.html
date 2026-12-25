@@ -3,16 +3,16 @@
 <title>SvinTren</title>
 <meta name="claude:search" content="SvinTren è un gioco di gestione ferroviaria su mappa esagonale. Si posano binari, viadotti, gallerie e fermate, si disegnano linee e interscambi, si compongono i treni con locomotive e carrozze diverse. Ogni passeggero ha una meta e cambia treno. 60 città del mondo e 11 mappe italiane semplificate con i loro monumenti. Livelli di traffico, scioperi, partite e cantieri, obiettivi con stelle, sfida del giorno con classifica. Simulatore di treni, rompicapo strategico.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
 <canvas id="cv" aria-label="Mappa della città: trascina per posare binari"></canvas>
 <div class="top" id="topbar">
- <div class="box state"><p><b id="day">Giorno 1</b><b id="clock">06:00</b></p><div class="bar"><i id="pat"></i></div><small id="patT">Pazienza 100%</small></div>
- <div class="box fore"><svg id="fore" viewBox="0 0 240 40" preserveAspectRatio="none" role="img" aria-label="Previsione della domanda nelle 24 ore"></svg><div class="keys" id="keys"></div></div>
- <div class="box nums"><div><b id="money">0</b><small>fondi</small></div><div><b id="trips">0</b><small>viaggi</small></div></div>
+ <div class="box state"><button id="pause" aria-pressed="false"></button><button id="speed" aria-label="Velocità">1×</button><div><p><b id="clock">06:00</b><b id="day">Giorno 1</b></p><div class="bar"><i id="pat"></i></div><small id="patT">Pazienza 100%</small></div></div>
+ <div class="box now" id="nowbox"><span>Più richiesti ora</span><div id="keys" style="display:contents"></div></div>
+ <div class="box nums"><div><b id="money">0</b><small>fondi</small></div><div><b id="trips">0</b><small>viaggi</small></div><button id="menu">Menu</button></div>
 </div>
-<div class="bottom" id="bottom"><div class="box tools" id="tools"></div>
-<div class="box run"><button id="pause" aria-pressed="false">Pausa</button><button id="speed" aria-label="Velocità">1×</button><button id="undo">Annulla</button><button id="menu">Menu</button></div></div>
+<div class="bottom" id="bottom"><div id="hint"></div><div class="box tools" id="tools"></div>
+<div class="box run"><button id="undo">Annulla</button></div></div>
 <div class="box" id="light" hidden></div><div id="msg" role="status" hidden></div>
 <div id="modal"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
 <script src="js/common.js"></script>

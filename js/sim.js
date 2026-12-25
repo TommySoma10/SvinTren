@@ -64,7 +64,7 @@ function drive(dt){lanes=new Map;for(const c of cars)if(!(c.park>0))put(c);for(c
  for(const l of lanes.values())for(let q=0;q<l.length;q++){const c=l[q],a=c.p[c.i],b=c.p[c.i+1],e=S.e[key(a,b)],last=c.i===c.p.length-2,ne=last?null:S.e[key(b,c.p[c.i+2])];
   let room=9;if(q)room=l[q-1].s-(l[q-1].z||0)-c.s-GAP;else if(last&&c.bus!=null)room=e.L-c.s+.02;else if(ne){c.nl=nextLane(b,c.p[c.i+2],ne);room=e.L-c.s+tail(b,c.p[c.i+2],c.nl)-GAP}
   let v=vel(e)*(c.bus!=null?BUS[c.k].v:1);const junction=!last&&(deg[b]>2||S.n[b]||rdeg[b]);
-  if(junction&&!c.ok){room=Math.min(room,e.L-.3-c.s);if(c.s>e.L-.55&&!q)ask.has(b)?ask.get(b).push(c):ask.set(b,[c])}
+  if(junction&&!c.ok){room=Math.min(room,e.L-HALT-c.s);if(c.s>e.L-HALT-.25&&!q)ask.has(b)?ask.get(b).push(c):ask.set(b,[c])}
   if(junction&&c.ok&&S.n[b]?.k!=='light'&&!(e.t>1&&ne.t>1)&&c.s>e.L-.4)v=Math.min(v,1.25*S.fast);
   v=Math.min(v,Math.sqrt(5*Math.max(0,room)));c.v=v<c.v?v:Math.min(v,c.v+(e.t>1?4:2.4)*dt);c.s+=Math.min(c.v*dt,Math.max(0,room));
   c.o+=((ROAD[e.t].l>1?(c.l?.21:.075):.095)-c.o)*Math.min(1,dt*6);
@@ -74,9 +74,9 @@ function drive(dt){lanes=new Map;for(const c of cars)if(!(c.park>0))put(c);for(c
    if(n?.k==='light'){const q=from*2+c.l;if(n.gap>0||n.g!==axis(i,from)||S.t<(st.l[q]||0))continue;st.l[q]=S.t+.26;c.ok=true}
    else if(deg[i]<3&&!n)c.ok=true;
    else{if(S.t<st.f)break;st.f=S.t+(n?.k==='round'?.3:ROAD[e.t].hold);c.ok=true;break}}}
- for(const c of cars){if(c.park>0){c.park-=dt;if(c.park<=0){const h=S.b[c.home],d=S.b[c.dest],p=route(d.i,h.i);if(!p){gone(c);continue}if(clear(p[0],p[1])){Object.assign(c,{p,i:0,s:.3,v:0,l:0,ok:false,w:0});put(c)}else c.park=.2}continue}
-  const e=S.e[key(c.p[c.i],c.p[c.i+1])];if(c.bus!=null&&c.i===c.p.length-2){if(c.s>=e.L-.06)busArrive(c);continue}
-  if(c.s>=e.L-.3&&c.i===c.p.length-2){if(c.back){c.dead=true;S.b[c.home].idle++}else{const d=S.b[c.dest];d.wait=Math.max(0,d.wait-1);d.inc--;c.back=true;c.park=1.2;earn(d,1)}}
+ for(const c of cars){if(c.park>0){c.park-=dt;if(c.park<=0){const h=S.b[c.home],d=S.b[c.dest],p=route(d.i,h.i);if(!p){gone(c);continue}if(clear(p[0],p[1])){Object.assign(c,{p,i:0,s:.3,v:0,l:0,ok:false,w:0,out:.7});put(c)}else c.park=.2}continue}
+  if(c.out>0)c.out-=dt;const e=S.e[key(c.p[c.i],c.p[c.i+1])];if(c.bus!=null&&c.i===c.p.length-2){if(c.s>=e.L-.06)busArrive(c);continue}
+  if(c.s>=e.L-.3&&c.i===c.p.length-2){if(c.back){c.dead=true;S.b[c.home].idle++}else{const d=S.b[c.dest],busy=new Set(cars.filter(x=>x.park>0&&x.dest===c.dest&&x.bus==null).map(x=>x.st));let k=0;while(busy.has(k))k++;if(k>=(d.lot||4)){c.s=e.L-.3;c.v=0;continue}c.st=k;d.wait=Math.max(0,d.wait-1);d.inc--;c.back=true;c.park=PARK;earn(d,1)}}
   else if(c.s>=e.L){c.s-=e.L;c.i++;c.l=c.nl||0;c.ok=false}
   else if(c.w>40&&c.bus==null)gone(c,true)}
  cars=cars.filter(c=>!c.dead);for(const k in S.e)S.e[k].h*=Math.exp(-dt*.12)}

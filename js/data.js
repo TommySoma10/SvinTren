@@ -14,12 +14,13 @@ const TNAME=['','bosco','ponte','strada di montagna','collina','palude'];
 const ROAD=[{n:'Strada',add:0,v:1.15,l:1,hold:.8},{n:'Viale',add:12,v:2,l:1,hold:.7},{n:'Superstrada',add:24,v:2.5,l:2,hold:.5},{n:'Autostrada',add:42,v:3.4,l:2,hold:.32},{n:'Cavalcavia',v:2.4,l:1,hold:.6,fix:20,per:16},{n:'Galleria',v:2.2,l:1,hold:.6,fix:26,per:20}];
 // Ferrovie: two = un treno per senso, altrimenti il binario è di un treno alla volta
 const RAIL=[{n:'Binario',add:3,v:1.7},{n:'Doppio binario',add:12,v:2,two:1},{n:'Alta velocità',add:32,v:4.2,two:1},{n:'Viadotto',v:2.6,two:1,fix:24,per:19},{n:'Galleria',v:2.6,two:1,fix:30,per:23}];
-const COST={one:4,round:70,light:50,stop:55,train:90};
+const PARK=2.2,HALT=.57;                         // secondi di sosta in un posto auto, distanza dall'incrocio a cui ci si ferma
+const COST={lot:45,one:4,round:70,light:50,stop:55,train:90};
 
 const HOMES=[{n:'Casa',max:2},{n:'Schiera',max:3},{n:'Palazzo',max:5},{n:'Torre',max:8}];
 // Luoghi: p = picchi [ora, ampiezza in ore, intensità], day = giorno di sblocco
 const KINDS=[
- {n:'Officina',c:'#ff6b4a',d:'#b83c25',p:[[8.5,2.6,1]],day:0},{n:'Mercato',c:'#ffc93d',d:'#c78a12',p:[[13.5,3,1]],day:0},{n:'Teatro',c:'#b388f5',d:'#6d3fae',p:[[20.5,2.4,1]],day:0},
+ {n:'Officina',c:'#ff6b4a',d:'#b83c25',p:[[8.5,2.6,1]],day:0},{n:'Mercato',c:'#ffc21a',d:'#c78a12',p:[[13.5,3,1]],day:0},{n:'Teatro',c:'#b388f5',d:'#6d3fae',p:[[20.5,2.4,1]],day:0},
  {n:'Scuola',c:'#4fb0ff',d:'#1f6fb5',p:[[8,1.1,1.2],[13.5,1.1,1]],day:1},{n:'Ospedale',c:'#ff7d9c',d:'#c03a5e',p:[[12,99,.42]],day:2},{n:'Uffici',c:'#45d3c0',d:'#178072',p:[[9,1.6,1.1],[15,1.6,.7]],day:2},
  {n:'Porto',c:'#8fa2ff',d:'#4152b8',p:[[4.5,3,1],[17,2,.6]],day:3,coast:1},{n:'Stadio',c:'#8bdc6a',d:'#3f8f35',p:[[20.5,1.1,1.8]],day:4},
  {n:'Monumento',c:'#ffb27a',d:'#a85a2c',p:[[11,2.2,.9],[16.5,2.6,1]],day:99}];
