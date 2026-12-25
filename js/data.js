@@ -63,7 +63,7 @@ const MAPS={
  golfo:{n:'Golfo',d:'Una baia larga al centro: la aggiri o paghi il ponte?'},fiume:{n:'Due sponde',d:'Un fiume divide la città e ogni ponte diventa un imbuto.'},isole:{n:'Isolotti',d:'Poca terra e tanti canali.'},
  passo:{n:'Passo alto',d:'Due valli separate dai monti: tornanti lenti o gallerie care.',real:0,at:[-.75,0],t:[],
   f:(x,y,n)=>{const d=Math.abs(x-.05+Math.sin(y*2.4)*.18);return d<.2+n*.12?(d<.09&&near(x,y,x,.45,.1)?HILL:MOUNT):d<.42?HILL:near(x,y,.95,.55,.22)?WATER:n>.74?WOOD:LAND}},
- delta:{n:'Delta',d:'Rami d\'acqua e paludi, dove ogni metro costa.',real:0,at:[-.2,-.35],t:[],
+ delta:{n:'Delta',d:'Rami d\'acqua e paludi, dove ogni metro costa.',real:0,at:[-.45,-.6],t:[],
   f:(x,y,n)=>{const a=[[-.2,-1.9],[-.1,-.75]];return y>.95+n*.2?WATER:Math.min(segD(x,y,a),segD(x,y,[a[1],[-.9,1.3]]),segD(x,y,[a[1],[.05,1.3]]),segD(x,y,[a[1],[1,1.2]]))<RIVER?WATER:y>.1&&n>.42?MARSH:n>.76?WOOD:LAND}}};
 function noise(seed){const h=(x,y)=>{const n=Math.sin(x*127.1+y*311.7+seed*74.7)*43758.5453;return n-Math.floor(n)};
  return(x,y)=>{const a=Math.floor(x),b=Math.floor(y),s=t=>t*t*(3-2*t),u=s(x-a),v=s(y-b);return(h(a,b)*(1-u)+h(a+1,b)*u)*(1-v)+(h(a,b+1)*(1-u)+h(a+1,b+1)*u)*v}}
@@ -91,3 +91,8 @@ const AREAS={
  bologna:[['Navile',-.1,-.72],['San Donato',.6,-.22],['Santo Stefano',.38,.24],['Saragozza',-.42,.2],['Savena',.68,.42]],
  palermo:[['Kalsa',.14,.22],['Zisa',-.45,.02],['Libertà',-.15,-.36],['Brancaccio',.36,.68],['Noce',-.55,-.25]],
  trieste:[['Barcola',-.14,-.56],['Opicina',.6,-.72],['Servola',.25,.62],['Cattinara',.55,.32]]};
+// Le città del mondo diventano mappe come le altre
+for(const w of WORLD){AREAS[w.id]=w.areas;MAPS[w.id]={n:w.n,d:w.d,real:1,grp:w.grp,at:w.at,poi:w.poi,t:[],q:w.q,
+ f(x,y,n){const q=w.q,on=l=>l.some(([a,b,r])=>near(x,y,a,b,r+(n-.5)*.05)),wide=RIVER*1.35;if(q.S.some(p=>inside(x,y,p))&&!q.L.some(p=>inside(x,y,p)))return WATER;if(q.R.some(p=>segD(x,y,p)<RIVER)||q.B.some(p=>segD(x,y,p)<wide)&&!q.L.some(p=>inside(x,y,p)))return WATER;
+  return on(q.M)?MOUNT:on(q.H)?HILL:on(q.P)?MARSH:on(q.W)||n>.79?WOOD:LAND}}}
+for(const k in MAPS)MAPS[k].grp??=MAPS[k].real?'it':'fa';

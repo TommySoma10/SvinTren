@@ -10,10 +10,24 @@ Tre giochi di gestione dei trasporti per browser, in italiano. Nessuna dipendenz
 
 Le città vere sono versioni semplificate, disegnate a mano: fiumi, coste, rilievi e monumenti sono al loro posto solo in modo approssimativo.
 
-Ogni gioco ha due modalità: **Classica** e **Indelebile**, dove ciò che costruisci non si può demolire né annullare. I record sono separati.
+## Cosa c'è in ogni gioco
+
+- **60 città del mondo**, oltre a quelle italiane e a quelle inventate
+- **Modalità**: Classica, o Indelebile, dove ciò che costruisci non si può demolire né annullare
+- **Traffico**: Scorrevole, Normale, Intenso, Caos. Ogni livello ha i suoi record
+- **Obiettivi**: tre stelle per città
+- **Eventi** dal secondo giorno: pioggia, sciopero, partita allo stadio, cantiere
+- **Mezzi uno per uno**: tocca un treno, un autobus o un tram per scegliere dove va, fermarlo o venderlo; ai treni si aggiungono vagoni
+- **Sfida del giorno**: stessa città e stessa partenza per tutti. La classifica condivisa funziona solo nella pagina su claude.ai
+- **Suoni e musica** generati dal browser, senza file. Il tasto M li spegne
+
+Svincolo ha anche autobus e tram, nella scheda "Bus e tram".
 
 ## Codice
 
+- `js/common.js`: traffico, eventi, obiettivi, sfida del giorno, classifica, suoni
+- `js/world.js`: le 60 città del mondo
+- `js/fleet.js`: autobus, tram, gestione dei mezzi, eventi e obiettivi di Svincolo e SvinTren
 - `js/data.js`: terreni, strade, ferrovie, edifici, città e punti d'interesse
 - `js/sim.js`: percorsi, auto, treni, domanda
 - `js/build.js`: costruzione, prezzi, annullamento
@@ -27,6 +41,10 @@ Servono Node e Playwright.
 
 ```
 node test/ui.js [cartella screenshot] [auto|treni|metro]       # prove con input reali sui tre giochi
+node test/extra.js auto|treni|metro         # traffico, sfida, stelle, mezzi, eventi, tutte le città
+node test/board.js                          # classifica con un archivio finto
+node test/maps.js                           # geografia di tutte le mappe
+node test/levels.js                         # effetto dei livelli di traffico
 node test/bot.js roma 15 auto               # giocatore automatico: mappa, giorni, auto|treni
 node test/metro-bot.js roma                 # giocatore automatico di Talpa
 ```

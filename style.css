@@ -42,3 +42,24 @@ button[aria-pressed=true]{background:var(--sun);color:#2b1836}
 @media(max-width:1330px){.bottom{gap:7px}}
 @media(max-width:860px){.fore{order:3;flex:1 0 100%}.top{flex-wrap:wrap}.state{flex:1;max-width:212px}#msg{top:190px}.fore svg{height:26px}.tools{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));order:3;flex:1 0 100%}.tools button{width:auto}.tabs{flex-direction:row;order:1}.tabs button,.run button{height:44px}.run{order:2}}
 @media(max-width:600px){.nums{gap:12px;padding:9px 12px}.box b{font-size:17px}.keys b{font-size:13px}.tools span{display:none}.tools button{min-height:44px}.tools svg{height:20px}.run button,.tabs button{padding:0 7px;font-size:13px}.bottom{gap:5px}.bottom .box{gap:4px;padding:5px}.maps{grid-template-columns:1fr 1fr}.pick button{padding:10px}}
+
+/* Colonna laterale, eventi, mezzi, obiettivi, sfida */
+#side{position:fixed;right:10px;display:grid;gap:7px}#side button{width:48px;height:48px;padding:3px;background:var(--plum);box-shadow:0 3px 0 #1d1026;font-size:13px;font-weight:600;line-height:1}#side button:hover{background:#5d4070}
+#side svg{display:block;margin:0 auto 1px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linejoin:round;stroke-linecap:round}#side [aria-expanded=true]{background:var(--sun);color:#2b1836}
+#side #bSnd[aria-pressed=true]{color:var(--ink)}
+#event{position:fixed;left:10px;padding:7px 12px;pointer-events:none;max-width:calc(100% - 80px)}#event b{font-size:15px;white-space:normal}#event i{background:var(--sun)}
+#msg{max-width:calc(100% - 136px)}
+#fleet{position:fixed;right:66px;width:min(320px,calc(100% - 78px));max-height:min(440px,46vh);overflow:auto;padding:12px}
+#fleet header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}#fleet header button{padding:0 12px;font-size:14px}#fleet p{margin:4px 0 8px;font-size:14px}#fleet small{white-space:normal}
+.veh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:7px 10px;margin-top:6px}.veh i{width:12px;height:30px;border-radius:4px;flex:none}
+.lab{font-size:15px!important}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{padding:4px 11px;font-size:14px;font-weight:600}.chips small{display:inline;font-weight:400}#fleet [aria-pressed=true] small{color:inherit}
+#fleet .row{margin-top:7px}#fleet .row button{font-size:14px;font-weight:600;padding:5px 8px}.hint{font-size:14px;color:var(--dim)}
+.goals{list-style:none;padding:0!important;margin:4px 0 8px!important}.goals li{display:flex;gap:10px;align-items:center;margin:9px 0;font-size:15px;line-height:1.25}.goals small{color:var(--dim);font-size:13px;display:block}.goals svg{flex:none}
+.pick .stars{display:flex;gap:2px;margin:3px 0}.card h3 small{font-weight:400;font-size:14px;color:var(--dim);margin-left:6px}
+.lv,.grp{margin-top:10px}.lv button{flex:1 1 100px}.grp button{flex:0 1 auto;font-size:15px}.card .hint{margin:7px 0 0}
+.daily{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;background:#241531;border-radius:18px;padding:16px 18px;margin-top:16px}.daily h3{margin:0 0 4px}.daily p{margin:0 0 10px;font-size:15px}
+#board{font-size:15px}#board p{margin:0 0 8px}#board ol{margin:0 0 8px;padding-left:24px;max-height:170px;overflow:auto}#board li{margin:3px 0}#board li span{display:inline-block;width:calc(100% - 64px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}#board li b{float:right;font-variant-numeric:tabular-nums}#board button{padding:0 14px;font-weight:600;margin-bottom:6px}#board small{display:block;font-size:13px;color:var(--dim)}
+.tabs button{white-space:nowrap}
+@media(min-width:861px) and (max-width:1400px){.tools{order:3}.tabs{flex-direction:row}.tabs button{height:44px}.run button{height:44px}}
+@media(max-width:600px){.daily{grid-template-columns:1fr}#fleet{max-height:40vh}}
+#msg{z-index:2}

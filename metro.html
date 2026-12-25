@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Talpa</title>
-<meta name="claude:search" content="Talpa è un gioco sulla metropolitana visto in sezione: si scavano gallerie fra le stazioni sotto una città italiana, attraverso terra, argilla, roccia e falda, si aprono linee colorate e si aggiungono treni e vagoni. Ogni passeggero ha una meta e cambia linea da solo; se le banchine si affollano, l'aria finisce. Simulatore di metropolitana, rompicapo strategico, gestione dei trasporti.">
+<meta name="claude:search" content="Talpa è un gioco di gestione della metropolitana vista in sezione. Si scava fra stazioni a profondità diverse, attraverso terra, argilla, roccia e falda, e si gestiscono i treni uno per uno. 60 città del mondo e 7 italiane. Livelli di traffico, eventi, obiettivi con stelle, sfida del giorno con classifica. Simulatore di metropolitana, rompicapo strategico.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -13,6 +13,8 @@
 <div class="bottom" id="bottom"><div class="box" id="lines"></div><div class="box" id="acts"></div>
 <div class="box run"><button id="pause" aria-pressed="false">Pausa</button><button id="speed" aria-label="Velocità">1×</button><button id="undo">Annulla</button><button id="menu">Menu</button></div></div>
 <div id="msg" role="status" hidden></div><div id="modal"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<script src="js/common.js"></script>
 <script src="js/landmarks.js"></script>
+<script src="js/world.js"></script>
 <script src="js/metro.js"></script>
 </body></html>

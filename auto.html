@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-mode="auto"><head><meta charset="utf-8">
 <title>Svincolo</title>
-<meta name="claude:search" content="Svincolo è un gioco di gestione del traffico solo per auto, su mappa esagonale. Si costruiscono strade, viali, autostrade, ponti, cavalcavia e gallerie, si regolano semafori, rotatorie e sensi unici. Città italiane semplificate con i loro monumenti, più luoghi inventati, con giorno e notte. Simulatore di traffico, rompicapo strategico, costruzione di strade.">
+<meta name="claude:search" content="Svincolo è un gioco di gestione del traffico su mappa esagonale. Si costruiscono strade, viali, autostrade, ponti, cavalcavia e gallerie, si regolano semafori e rotatorie, si gestiscono autobus e tram. 60 città del mondo e 11 mappe italiane semplificate con i loro monumenti, più luoghi inventati. Livelli di traffico, eventi come pioggia e cantieri, obiettivi con stelle, sfida del giorno con classifica. Simulatore di traffico, rompicapo strategico.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
@@ -15,10 +15,13 @@
 <div class="box run"><button id="pause" aria-pressed="false">Pausa</button><button id="speed" aria-label="Velocità">1×</button><button id="heat" aria-pressed="false">Code</button><button id="undo">Annulla</button><button id="menu">Menu</button></div></div>
 <div class="box" id="light" hidden></div><div id="msg" role="status" hidden></div>
 <div id="modal"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<script src="js/common.js"></script>
 <script src="js/landmarks.js"></script>
+<script src="js/world.js"></script>
 <script src="js/data.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/build.js"></script>
 <script src="js/draw.js"></script>
+<script src="js/fleet.js"></script>
 <script src="js/ui.js"></script>
 </body></html>

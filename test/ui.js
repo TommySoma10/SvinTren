@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),path=require('path'),assert=require('asse
 const shot=n=>D&&p.screenshot({path:path.join(D,n+'.png')}),ev=(f,a)=>p.evaluate(f,a),at=i=>ev(i=>[(px(i)-cam.x)*cam.z+W/2,(py(i)-cam.y)*cam.z+HH/2],i);
 const drag=async(a,c)=>{await p.mouse.move(...await at(a));await p.mouse.down();await p.mouse.move(...await at(c),{steps:4});await p.mouse.up()},tap=async(t,i)=>{await p.click(`[data-t=${t}]`);await p.mouse.click(...await at(i))};
 const fits=async n=>{for(const w of[360,390,720,1200]){await p.setViewportSize({width:w,height:780});await p.waitForTimeout(100);assert.deepEqual(await ev(()=>[...document.querySelectorAll('.box,.box button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1||r.bottom>innerHeight||e.scrollWidth>e.clientWidth+1)}).map(e=>e.id||e.textContent)),[],n+w);if(w===390)await shot(n+w)}};
-if(run('auto')){await p.goto('file://'+path.join(__dirname,'..','auto.html'));await p.waitForTimeout(400);await shot('menu');assert.equal(await p.locator('[data-m]').count(),16);
+if(run('auto')){await p.goto('file://'+path.join(__dirname,'..','auto.html'));await p.waitForTimeout(400);await shot('menu');assert.equal(await p.locator('[data-m]').count(),11);
 await p.click('[data-m=genova]');await p.keyboard.press('Space');await ev(()=>{newGame('genova',7,[24,17]);paused=true;S.money=5000;cam.auto=false;cam.z=46;cam.x=12;cam.y=7.6;
  S.b=[[6,-1,0],[7,-1,1],[8,0],[10,3],[12,-1,2],[13,-1,3],[15,4],[17,5],[19,7],[20,-1,0]].map(([c,k,h=0],j)=>({i:id(c,ter[id(c,7+j%2)]===0?7+j%2:8),k,h,wait:0,inc:0,idle:k<0?HOMES[h].max:0,max:k<0?HOMES[h].max:0,at:0,acc:0}));index()});
 const f=await ev(()=>{const free=i=>i>=0&&ter[i]===0&&!occ[i];for(let i=0;i<N;i++)if(free(i))for(let L=5;L<8;L++){const j=i+L;if((j/C|0)!==(i/C|0)||!free(j))continue;let m=0;for(let k=i+1;k<j;k++)if(ter[k]===3)m++;if(m>1)return[i,j]}});
@@ -18,7 +18,7 @@ await ev(()=>{localStorage.setItem('svincolo-save',JSON.stringify({v:1,map:'golf
 assert(await ev(()=>load(JSON.parse(localStorage.getItem('svincolo-save')))),'vecchio salvataggio');
 for(const m of['roma','milano','firenze','palermo','trieste','bologna']){await ev(m=>{hide();newGame(m,7);paused=true;S.rad=12;S.t=300;for(let i=0;i<5;i++)openPoi();for(let i=0;i<9;i++)spawn(-1);S.t=18+75*4;$('msg').hidden=true;cam.auto=false;cam.z=40;cam.x=C/2;cam.y=R*H/2-.3},m);await p.waitForTimeout(120);await shot('m-'+m)}
 await fits('auto');
-await ev(()=>start());await p.click('#hard');await p.click('[data-m=golfo]');assert(!await p.isVisible('#undo'));assert.equal(await p.locator('[data-t=del]').count(),0);
+await ev(()=>start());await p.click('#hard');await p.click('#g-fa');await p.click('[data-m=golfo]');assert(!await p.isVisible('#undo'));assert.equal(await p.locator('[data-t=del]').count(),0);
 await ev(()=>{paused=true;S.money=999});const hb=await ev(()=>S.b.map(b=>b.i));await drag(hb[1],hb[0]);const he=await ev(()=>Object.keys(S.e).length);assert(he>0);await p.keyboard.press('z');await p.keyboard.press('0');await p.mouse.click(...await at(hb[1]));await ev(()=>{tool='del';stroke=snap();erase(S.b[1].i);finish()});assert.equal(await ev(()=>Object.keys(S.e).length),he,'indelebile')}
 // ── solo treni
 if(run('treni')){await p.goto('file://'+path.join(__dirname,'..','treni.html'));await p.setViewportSize({width:1200,height:760});await p.waitForTimeout(200);await p.click('[data-m=genova]');

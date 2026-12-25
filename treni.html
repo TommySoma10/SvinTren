@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-mode="treni"><head><meta charset="utf-8">
 <title>SvinTren</title>
-<meta name="claude:search" content="SvinTren è un gioco di gestione ferroviaria su mappa esagonale. Si posano binari semplici, doppi e ad alta velocità, viadotti e gallerie, si aprono fermate e si comprano treni per portare le persone nei luoghi giusti. Città italiane semplificate con i loro monumenti, più luoghi inventati. Simulatore di treni, rompicapo strategico.">
+<meta name="claude:search" content="SvinTren è un gioco di gestione ferroviaria su mappa esagonale. Si posano binari, viadotti, gallerie e fermate, e si gestiscono i treni uno per uno: fermate servite, vagoni, soste. 60 città del mondo e 11 mappe italiane semplificate con i loro monumenti. Livelli di traffico, scioperi, partite e cantieri, obiettivi con stelle, sfida del giorno con classifica. Simulatore di treni, rompicapo strategico.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
@@ -15,10 +15,13 @@
 <div class="box run"><button id="pause" aria-pressed="false">Pausa</button><button id="speed" aria-label="Velocità">1×</button><button id="undo">Annulla</button><button id="menu">Menu</button></div></div>
 <div class="box" id="light" hidden></div><div id="msg" role="status" hidden></div>
 <div id="modal"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<script src="js/common.js"></script>
 <script src="js/landmarks.js"></script>
+<script src="js/world.js"></script>
 <script src="js/data.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/build.js"></script>
 <script src="js/draw.js"></script>
+<script src="js/fleet.js"></script>
 <script src="js/ui.js"></script>
 </body></html>
