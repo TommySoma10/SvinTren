@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Talpa</title>
+<meta name="claude:search" content="Talpa è un gioco sulla metropolitana visto in sezione: si scavano gallerie fra le stazioni sotto una città italiana, attraverso terra, argilla, roccia e falda, si aprono linee colorate e si aggiungono treni e vagoni. Ogni passeggero ha una meta e cambia linea da solo; se le banchine si affollano, l'aria finisce. Simulatore di metropolitana, rompicapo strategico, gestione dei trasporti.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>body{background:#2b1c26}#lines button{width:52px;height:52px;border:4px solid var(--c);background:var(--plum);font-weight:800}#lines button[aria-pressed=true]{background:var(--c);color:#2b1836}#lines button.lock{opacity:.65;font-size:13px;font-weight:600}#acts button{font-size:13px;line-height:1.2;padding:4px 10px;height:52px}#acts small{display:block;font-size:13px;opacity:.8}.run button{height:52px}
+@media(max-width:600px){#lines{width:100%}#lines button{flex:1;width:auto;height:44px}#acts{width:100%}#acts button{flex:1;padding:3px 4px;height:46px}.state{max-width:190px}}</style></head><body>
+<canvas id="cv" aria-label="Sezione del sottosuolo: trascina da una stazione all'altra per scavare"></canvas>
+<div class="top" id="topbar"><div class="box state"><p><b id="day">Giorno 1</b><b id="clock">06:00</b></p><div class="bar"><i id="air"></i></div><small id="airT">Aria 100%</small></div>
+<div class="box nums"><div><b id="money">0</b><small>fondi</small></div><div><b id="trips">0</b><small>passeggeri</small></div></div></div>
+<div class="bottom" id="bottom"><div class="box" id="lines"></div><div class="box" id="acts"></div>
+<div class="box run"><button id="pause" aria-pressed="false">Pausa</button><button id="speed" aria-label="Velocità">1×</button><button id="undo">Annulla</button><button id="menu">Menu</button></div></div>
+<div id="msg" role="status" hidden></div><div id="modal"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<script src="js/landmarks.js"></script>
+<script src="js/metro.js"></script>
+</body></html>

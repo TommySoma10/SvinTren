@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="it" data-mode="auto"><head><meta charset="utf-8">
+<title>Svincolo</title>
+<meta name="claude:search" content="Svincolo è un gioco di gestione del traffico solo per auto, su mappa esagonale. Si costruiscono strade, viali, autostrade, ponti, cavalcavia e gallerie, si regolano semafori, rotatorie e sensi unici. Città italiane semplificate con i loro monumenti, più luoghi inventati, con giorno e notte. Simulatore di traffico, rompicapo strategico, costruzione di strade.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<canvas id="cv" aria-label="Mappa della città: trascina per costruire strade"></canvas>
+<div class="top" id="topbar">
+ <div class="box state"><p><b id="day">Giorno 1</b><b id="clock">06:00</b></p><div class="bar"><i id="pat"></i></div><small id="patT">Pazienza 100%</small></div>
+ <div class="box fore"><svg id="fore" viewBox="0 0 240 40" preserveAspectRatio="none" role="img" aria-label="Previsione della domanda nelle 24 ore"></svg><div class="keys" id="keys"></div></div>
+ <div class="box nums"><div><b id="money">0</b><small>fondi</small></div><div><b id="trips">0</b><small>viaggi</small></div></div>
+</div>
+<div class="bottom" id="bottom"><div class="box tools" id="tools"></div>
+<div class="box run"><button id="pause" aria-pressed="false">Pausa</button><button id="speed" aria-label="Velocità">1×</button><button id="heat" aria-pressed="false">Code</button><button id="undo">Annulla</button><button id="menu">Menu</button></div></div>
+<div class="box" id="light" hidden></div><div id="msg" role="status" hidden></div>
+<div id="modal"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<script src="js/landmarks.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/build.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/ui.js"></script>
+</body></html>

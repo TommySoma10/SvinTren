@@ -1,0 +1,87 @@
+// Interfaccia, input, salvataggi e ciclo principale.
+let paused=false,modal=true,speed=1,msgT=0,foreK='';
+const T=(t,n,c,d,h)=>({t,n,c,d,h});
+const TOOLS={road:[
+ T('road','Strada','da 6','M4 21 10 3M20 21 14 3M12 5v3M12 12v3M12 19v2','trascina. In acqua diventa un ponte, sui monti una strada a tornanti, lenta'),
+ T('viale','Viale','+12','M2 21 8 3M22 21 16 3M10 21l1-18M14 21 13 3','più veloce. Trascina anche sopra una strada'),
+ T('sup','Superstrada','+24','M2 21 7 3M22 21 17 3M12 3v18M7 21l2-6M17 21l-2-6','due corsie per senso. Non sale in montagna'),
+ T('auto','Autostrada','+42','M2 21 7 3M22 21 17 3M12 3v18M5 14h14M6.5 8h11','due corsie, velocissima, con precedenza agli incroci'),
+ T('fly','Cavalcavia','da 52','M2 14h20M5 14V9M19 14V9M2 9h20M7 14v6M17 14v6','trascina da un punto all\'altro, fino a 8 caselle. Sul mare è un ponte sospeso'),
+ T('tun','Galleria','da 66','M2 20h20M4 20v-6a8 8 0 0 1 16 0v6M9 20v-5a3 3 0 0 1 6 0v5','trascina da un lato all\'altro, passa sotto a tutto'),
+ T('one','Senso unico','4','M3 12h17M13 5l7 7-7 7','trascina nella direzione di marcia'),
+ T('round','Rotatoria','70','M19 9a8 8 0 1 0 1 5M20 3v6h-6','tocca un incrocio'),
+ T('light','Semaforo','50','M8 2h8v20H8zM12 6.5v.1M12 12v.1M12 17.5v.1','tocca un incrocio, ritocca per regolarlo'),
+ T('del','Demolisci','+70%','M5 5l14 14M19 5 5 19','tocca o trascina sulle strade')],
+rail:[
+ T('bin','Binario','da 11','M8 2v20M16 2v20M5 6h14M5 12h14M5 18h14','trascina. Un treno alla volta. Sui monti diventa cremagliera'),
+ T('dop','Doppio','+9','M4 2v20M9 2v20M15 2v20M20 2v20M2 8h9M2 16h9M13 8h9M13 16h9','due treni nei due sensi. Trascina anche sopra un binario'),
+ T('av','Alta velocità','+29','M3 17h18M4 13c0-5 6-7 16-7v7zM14 6v4h6','velocissima, ma non sale in montagna'),
+ T('rfly','Viadotto','da 62','M2 9h20M2 5h20M6 9v12M12 9v12M18 9v12','trascina da un punto all\'altro, fino a 8 caselle'),
+ T('rtun','Galleria','da 76','M2 20h20M4 20v-6a8 8 0 0 1 16 0v6M9 20v-5a3 3 0 0 1 6 0v5','trascina da un lato all\'altro, passa sotto a tutto'),
+ T('stop','Fermata','55','M4 10h16M6 10 8 4h8l2 6M7 10v11M17 10v11M3 21h18','tocca un binario. Serve gli edifici nel cerchio'),
+ T('train','Treno','90','M6 3h12v14H6zM6 11h12M9 21l2-4M15 21l-2-4M9 14v.1M15 14v.1','tocca una fermata. Servono almeno due fermate collegate'),
+ T('rdel','Demolisci','+70%','M5 5l14 14M19 5 5 19','tocca o trascina sui binari')]};
+const SAVE=TRAINS?'svintren-save':'svincolo-save',BEST=TRAINS?'svintren-best-':'svincolo-best-';
+const POL=[['Fondo straordinario','+130 fondi, subito.',()=>S.money+=130],['Garage in più','Una macchina in più in ogni casa esistente.',()=>S.b.forEach(b=>{if(b.k<0){b.max++;b.idle++}})],['Asfalto nuovo','Le auto viaggiano il 10% più veloci.',()=>S.fast*=1.1],['Assemblea pubblica','+35 punti di pazienza.',()=>S.pat=Math.min(100,S.pat+35)],['Cantieri a sconto','Costruire costa il 20% in meno, per sempre.',()=>S.disc*=.8],['Orari flessibili','La domanda cala del 12%.',()=>S.calm*=.88],['Tariffa di transito','+1 fondo per ogni viaggio.',()=>S.inc++],['Biglietto gratuito','Tutte le fermate si riempiono di passeggeri e ricevi 60 fondi.',()=>{S.money+=60;for(const i in S.st)S.st[i].q=24}]].filter(p=>!(TRAINS?['Garage in più','Asfalto nuovo']:['Biglietto gratuito']).includes(p[0]));
+function say(t){$('msg').textContent=t;$('msg').hidden=false;msgT=3.2}
+function ui(){if(!S)return;const h=hour(),m=Math.floor(h%1*6)*10;$('day').textContent='Giorno '+((S.d||0)+1);$('clock').textContent=String(h|0).padStart(2,'0')+':'+String(m).padStart(2,'0');
+ $('pat').style.width=S.pat+'%';$('pat').style.background=S.pat<30?'#ff4a4a':S.pat<60?'#ffc93d':'#7fdc8a';$('patT').textContent='Pazienza '+Math.ceil(S.pat)+'%';$('money').textContent=Math.floor(S.money);$('trips').textContent=S.trips;
+ $('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'Riprendi':'Pausa';
+ const ks=[...new Set(S.b.filter(b=>b.k>=0).map(b=>b.k))].sort(),j=ks.join();
+ if(j!==foreK){foreK=j;$('fore').innerHTML=ks.map(k=>`<path d="${Array.from({length:49},(_,q)=>(q?'L':'M')+q*5+' '+(38-Math.min(1.3,peak(k,q/2))*28).toFixed(1)).join('')}" fill="none" stroke="${KINDS[k].c}" stroke-width="3" vector-effect="non-scaling-stroke"/>`).join('')+'<line id="cur" y1="-2" y2="41" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke"/>'}
+ $('cur').setAttribute('transform',`translate(${h*10} 0)`);
+ $('keys').innerHTML='<span>Più richiesti ora</span>'+ks.slice().sort((a,b)=>peak(b,h)-peak(a,h)).slice(0,3).map(k=>`<b style="color:${KINDS[k].c}">${KINDS[k].n}</b>`).join('')}
+function setTool(t,hint){tool=t;document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t!=='light'){sel=-1;panel()}if(hint){const o=TOOLS[net].find(x=>x.t===t);say(o.n+': '+o.h)}}
+function setNet(n){net=n; $('tools').innerHTML=TOOLS[n].map((o,i)=>`<button data-t="${o.t}" title="${o.n} (tasto ${(i+1)%10})" aria-label="${o.n}, ${o.c}"><svg viewBox="0 0 24 24"><path d="${o.d}"/></svg><span>${o.n}<br></span><small>${o.c}</small></button>`).join('');setTool(TOOLS[n][0].t);bars()}
+$('tools').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t,true)};
+function panel(){const p=$('light'),n=S?.n[sel];p.hidden=!n||n.k!=='light';if(p.hidden){sel=-1;return}
+ p.innerHTML=`<label for="len"><b>Durata del verde</b><b id="lenT">${n.len} s</b></label><input id="len" type="range" min="2" max="10" step="1" value="${n.len}"><div class="row"><button id="auto" aria-pressed="${!!n.auto}">Segue le code</button><button id="ok">Chiudi</button></div>`;
+ $('len').oninput=e=>{n.len=+e.target.value;$('lenT').textContent=n.len+' s'};$('auto').onclick=()=>{n.auto=!n.auto;$('auto').setAttribute('aria-pressed',n.auto)};$('ok').onclick=()=>{sel=-1;panel()}}
+// ── Puntatore: un dito costruisce, due dita o tasto destro spostano la mappa
+const pts=new Map;let moved=false,pinch=null;
+function dragTo(i){let guard=40;while(lastHex!==i&&guard--){let best=-1,bd=1e9;for(let d=0;d<6;d++){const j=nb(lastHex,d);if(j>=0){const q=dist(j,i);if(q<bd){bd=q;best=j}}}if(best<0)return;moved=true;if(isDel())erase(best);else link(lastHex,best);lastHex=best}}
+cv.addEventListener('pointerdown',e=>{if(modal||!S)return;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size===2){finish();const[a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:cam.z,x:wx((a[0]+b[0])/2),y:wy((a[1]+b[1])/2)};return}
+ if(e.button){pinch={pan:true,x:wx(e.clientX),y:wy(e.clientY)};return}
+ const i=hexAt(wx(e.clientX),wy(e.clientY));if(i<0)return;hover=i;stroke=snap();moved=false;lastHex=i;if(isTap())control(i,tool)});
+cv.addEventListener('pointermove',e=>{if(!S)return;const i=hexAt(wx(e.clientX),wy(e.clientY));hover=e.pointerType==='touch'?-1:i;if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pinch){let x=e.clientX,y=e.clientY;if(pts.size===2){const[a,b]=[...pts.values()];cam.z=zoom(pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d);x=(a[0]+b[0])/2;y=(a[1]+b[1])/2}else if(!pinch.pan)return;cam.auto=false;cam.x=pinch.x-(x-W/2)/cam.z;cam.y=pinch.y-(y-HH/2)/cam.z;return}
+ if(lastHex<0||i<0||isTap())return;if(isLong()){aim=i;return}
+ if(tool==='one'&&i!==lastHex&&S.e[key(lastHex,i)]?.L>1.1){link(lastHex,i);lastHex=i;return}
+ if(i!==lastHex){if(!moved&&isDel())erase(lastHex);dragTo(i)}});
+function up(e,cancel){pts.delete(e.pointerId);if(pts.size)return;if(!pinch&&stroke&&!cancel){if(isLong()){if(aim>=0)longLink(lastHex,aim)}else if(!moved&&isDel())erase(lastHex,true)}pinch=null;finish()}
+cv.addEventListener('pointerup',e=>up(e));cv.addEventListener('pointercancel',e=>up(e,true));cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{e.preventDefault();const x=wx(e.clientX),y=wy(e.clientY);cam.auto=false;cam.z=zoom(cam.z*Math.exp(-e.deltaY*.0012));cam.x=x-(e.clientX-W/2)/cam.z;cam.y=y-(e.clientY-HH/2)/cam.z},{passive:false});
+addEventListener('resize',size);
+addEventListener('keydown',e=>{if(modal||e.target.tagName==='INPUT'||e.ctrlKey&&e.key!=='z'||e.metaKey&&e.key!=='z')return;const k=e.key.toLowerCase();if(/^[0-9]$/.test(k)){const o=TOOLS[net][(+k+9)%10];if(o)setTool(o.t,true)}else if(k===' '){e.preventDefault();$('pause').click()}else if(k==='z')doUndo();else if(k==='t')$('heat')?.click();else if(k==='v')$('speed').click();else if(k==='f')cam.auto=true});
+$('pause').onclick=()=>{paused=!paused;ui()};$('speed').onclick=()=>{speed=speed%3+1;$('speed').textContent=speed+'×'};if($('heat'))$('heat').onclick=()=>{heat=!heat;$('heat').setAttribute('aria-pressed',heat)};$('undo').onclick=doUndo;$('menu').onclick=()=>start(true);
+// ── Finestre e salvataggi
+function show(html,wide){modal=true;sel=-1;panel();$('card').className='card'+(wide?' wide':'');$('card').innerHTML=html;$('modal').hidden=false;$('modal').scrollTop=0;$('card').querySelector('button')?.focus({preventScroll:true})}
+function hide(){modal=false;$('modal').hidden=true}
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
+const pack=()=>S&&!S.over?JSON.parse(JSON.stringify(S)):null,save=()=>{const p=pack();if(p&&p.t>0)store(SAVE,JSON.stringify(p))};
+function load(p){if(p?.v!==1||!MAPS[p.map])return false;S=p;C=S.C;R=S.R;upgrade();terrain();cars=[];undo=[];nodeT={};lanes=new Map;S.b.forEach(b=>{b.inc=0;b.idle=b.max});index();checkTrains();cam.auto=true;fit(true);paused=true;ui();return true}
+const best=m=>+(store(BEST+m)||0);
+function thumb(c){const f=terrainOf(c.dataset.p,7,24,17),x=c.getContext('2d');x.fillStyle='#2f9d9c';x.fillRect(0,0,240,140);for(let r=-1;r<18;r++)for(let q=-1;q<25;q++){const t=f(q,r);if(t===WATER)continue;x.fillStyle=['#f4c979','#5fa56b','','#8f6248','#d29c4a','#9dbd86'][t];x.beginPath();x.arc((q+(r&1)*.5+.3)*9.9,(r*H+.5)*9.9,6,0,TAU);x.fill()}}
+const TIME=`La domanda segue l'orologio. Oltre ${CAP} persone in attesa la pazienza cala, e a zero hai perso l'incarico.`,FAME='Nelle città vere aprono via via i punti d\'interesse, affollati a metà mattina e nel pomeriggio.';
+const HOWA=['Trascina da una casa a un luogo per collegarli. Ogni casa manda le sue auto dove serve.',TIME,'Gli incroci rallentano tutti: usa rotatorie, semafori, autostrade e cavalcavia.','In acqua la strada diventa un ponte, sui monti una salita lenta a tornanti: le gallerie costano di più ma corrono.',FAME];
+const HOWR=['Posa i binari, metti una fermata vicino alle case e una vicino ai luoghi, poi tocca una fermata con lo strumento Treno.','Ogni fermata serve gli edifici nel cerchio rosso. Il numero sopra dice quanti passeggeri aspettano.',TIME,`Un treno porta ${SEATS} persone. Sul binario semplice passa un treno alla volta, sul doppio uno per senso.`,FAME];
+function start(inGame){save();const has=inGame||!!store(SAVE),cards=real=>Object.entries(MAPS).filter(([,m])=>!!m.real===real).map(([k,m])=>`<button data-m="${k}"><canvas data-p="${k}" width="240" height="140"></canvas><b>${m.n}</b><span>${m.d}</span>${best(k)?`<span>Record: ${best(k)} viaggi</span>`:''}</button>`).join('');
+ show(`<h1>${TRAINS?'SvinTren':'Svincolo'}</h1><p>${TRAINS?'Una città senza auto: tutti aspettano il treno. Posa i binari e portali dove vogliono andare.':'La città cresce senza chiedere permesso. Tu disegni le strade e fai scorrere il traffico.'}</p>${has?'<button class="go" id="resume">Riprendi la partita</button>':''}
+ <h3>Luoghi veri, semplificati</h3><div class="pick maps">${cards(true)}</div><h3>Luoghi inventati</h3><div class="pick maps">${cards(false)}</div>
+ <h3>Come si gioca</h3><ul>${(TRAINS?HOWR:HOWA).map(x=>`<li>${x}</li>`).join('')}</ul>`,true);
+ $('card').querySelectorAll('canvas').forEach(thumb);
+ if(has)$('resume').onclick=()=>{if(!inGame){let p;try{p=JSON.parse(store(SAVE))}catch{}if(!load(p))return}hide();if(!inGame)say('Partita in pausa: premi Riprendi')};
+ $('card').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{newGame(b.dataset.m);hide();say(TRAINS?'Posa i binari fra le case e l\'officina, poi due fermate e un treno':'Trascina dalle case all\'officina')})}
+function council(){const o=POL.slice().sort(()=>Math.random()-.5).slice(0,3);show(`<h2>Giorno ${S.d+1}</h2><p>${S.trips} viaggi finora. Il consiglio versa 40 fondi e approva una delibera: quale?</p><div class="pick">${o.map((p,i)=>`<button data-i="${i}"><b>${p[0]}</b><span>${p[1]}</span></button>`).join('')}</div>`);
+ $('card').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{o[b.dataset.i][2]();hide();ui();save()})}
+function end(){const b=best(S.map),rec=S.trips>b;if(rec)store(BEST+S.map,S.trips);store(SAVE,null);
+ const w=S.b.filter(x=>x.k>=0).sort((a,b)=>b.wait-a.wait)[0];show(`<h2>La città ha perso la pazienza</h2><p>Hai completato <b>${S.trips} viaggi</b> in ${(S.d||0)+1} giorni${rec?'. È il tuo nuovo record su questa mappa':'. Il record è '+b}. Il punto più critico: ${w.name||KINDS[w.k].n.toLowerCase()}, con ${w.wait} persone in attesa.</p><div class="row"><button class="go" id="again">Rigioca</button><button id="other">Cambia mappa</button></div>`);
+ $('again').onclick=()=>{newGame(S.map);hide()};$('other').onclick=()=>start()}
+// ── Ciclo
+let prev=0,uiT=0;
+function frame(now){const dt=Math.min(.05,Math.max(0,(now-prev)/1000));prev=now;if(S){if(!paused&&!modal&&!S.over)for(let k=0;k<speed*2&&!modal;k++)step(dt/2);
+ pops.forEach(p=>p.t-=dt);pops=pops.filter(p=>p.t>0);if(!stroke)fit(matchMedia('(prefers-reduced-motion:reduce)').matches);if((uiT-=dt)<0){uiT=.15;ui()}draw()}if(msgT>0&&(msgT-=dt)<=0)$('msg').hidden=true;requestAnimationFrame(frame)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(S&&!modal){paused=true;ui()}}});
+function boot(d){setNet(TRAINS?'rail':'road');size();const p=d?.game;if(p&&load(p)){hide();say('Partita in pausa: premi Riprendi')}else{newGame('napoli',7);start()}requestAnimationFrame(frame)}
+const hot=self.claude?.hot;hot?.snapshot(()=>({game:pack()}));hot?.ready?hot.ready(boot):boot(hot?.data);
