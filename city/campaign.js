@@ -10,15 +10,13 @@ const MISS=[
  {map:'londra',n:'In fila alla fermata',add:['stopb','line'],new:'Fermate e autobus',d:'Meno auto, stessa gente. Metti le fermate vicino a case e negozi e uniscile con una linea.',g:[gRide(120),gPop(520),gDays(4,70)]},
  {map:'amburgo',n:'Porto e fabbriche',add:['r3','r5','zn'],new:'Superstrada, Rampa, zone',d:'I camion attraversano il centro. Separa industria e case e porta le merci sulla superstrada.',g:[gPop(600),gFlow(450),gMoney(25000)]},
  {map:'milano',n:'Rotaie in città',add:['rail','tram'],new:'Binari e tram',d:'Un tram porta quanto trenta auto, ma vuole i binari lungo tutta la linea.',g:[gRide(250),gPop(600),gAir(500,16)]},
- {map:'losangeles',n:'Il grande svincolo',add:['r4','multi'],new:'Autostrada, Multipiano',d:'Qui tutti guidano. L\'autostrada non ammette incroci: collegala con rampe e quote diverse.',g:[gPop(700),gTrip(2500),gFlow(550)]},
+ {map:'losangeles',n:'Il grande svincolo',add:['r4','multi','velox'],new:'Autostrada, Multipiano, Autovelox',d:'Qui tutti guidano. L\'autostrada non ammette incroci: collegala con rampe e quote diverse.',g:[gPop(700),gTrip(2500),gFlow(550)]},
  {map:'napoli',n:'Conti in rosso',add:['pol'],new:'Politiche cittadine',d:'Il Comune ha 45.000 € di debiti e 9.000 € in cassa. Tasse, tariffe e politiche: rimetti in piedi il bilancio.',money:9000,set:{loan:45000},g:[gMoney(25000),gPop(600),gDays(5,60)]},
- {map:'delhi',n:'Aria da respirare',add:['ztl'],new:'Zona a traffico limitato',d:'Lo smog svuota le case. Parchi, viali, mezzi pubblici e zone chiuse alle auto di passaggio.',lv:2,g:[gAir(600,14),gRide(220),gPop(850)]},
+ {map:'delhi',n:'Aria da respirare',add:['ztl','bici'],new:'Zona a traffico limitato, Ciclabile',d:'Lo smog svuota le case. Parchi, viali, mezzi pubblici e zone chiuse alle auto di passaggio.',lv:2,g:[gAir(600,14),gRide(220),gPop(850)]},
  {map:'tokyo',n:'L\'ora di punta',add:[],new:'Nessun aiuto in più',d:'Traffico da Caos e due eventi al giorno. Tutto quello che sai, tutto insieme.',lv:3,g:[gPop(800),gTrip(3500),gDays(6,60)]},
- {map:'newyork',n:'Metropoli',add:[],new:'Titolo di Capo della viabilità',d:'Isole, ponti e grattacieli. In più, le strade già costruite non si tolgono.',lv:2,perm:true,g:[gPop(1100),gRide(300),gMoney(40000)]}];
+ {map:'newyork',n:'Metropoli',add:[],new:'Strade indelebili',d:'Isole, ponti e grattacieli. In più, le strade già costruite non si tolgono.',lv:2,perm:true,g:[gPop(1100),gRide(300),gMoney(40000)]}];
 const msIdx=()=>S?.ms?+S.ms.slice(1):-1,msDone=i=>!!(Kit.stars('m'+i)&1),msOpen=i=>i===0||msDone(i-1);
 // Uno strumento è disponibile? In gioco libero sempre
 const can=k=>{const i=msIdx();if(i<0)return true;for(let j=0;j<=i;j++)if(MISS[j].add.includes(k))return true;return false};
 const whenCan=k=>MISS.findIndex(m=>m.add.includes(k))+1;
 const GOALS=(m,pick)=>/^m\d+$/.test(m)?MISS[+m.slice(1)].g:[pick([gPop(600),gPop(800)]),pick([gRide(300),gPoi(4),gMoney(30000)]),pick([gDays(6,70),gFlow(600),gAir(600,16),gTrip(3000)])];
-const career=()=>{let n=0;for(let i=0;i<MISS.length;i++)n+=Kit.count(Kit.stars('m'+i));return n};
-const RANK=['Stradino','Geometra','Capo cantiere','Ingegnere','Assessore','Capo della viabilità'],rankN=()=>RANK[Math.min(RANK.length-1,career()/7|0)];

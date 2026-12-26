@@ -14,6 +14,8 @@ Ogni modalità ha regole, stelle, record, sfida del giorno e partita salvata sue
 
 Per costruire o modificare si preme prima **Costruisci** (o il tasto C) e poi **Fine**. A tasto spento si guarda, si sposta la mappa e si toccano le cose per vederne i dettagli, senza cambiare nulla.
 
+Ogni modalità ha una carriera: 12 missioni in Strade, 8 in Treni e 8 in Metro (`js/missions.js`). Ogni missione porta strumenti nuovi, la prima stella apre la successiva e il grado somma le stelle delle tre modalità. In gioco libero gli strumenti ci sono tutti.
+
 La prima versione di Svincolo, a esagoni, resta in [`classico.html`](https://tommysoma10.github.io/SvinTren/classico.html). `auto.html`, `treni.html` e `metro.html` portano alla modalità giusta.
 
 In Strade le 71 città vere nascono da dati geografici: coste, fiumi, parchi, rilievo, quartieri, strade principali e monumenti sono nella posizione reale, in scala ridotta. Restano semplificate: le strade minori mancano, i fiumi stretti sono allargati, i monumenti possono spostarsi di poco per stare accanto a una strada.

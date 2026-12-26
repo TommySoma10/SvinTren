@@ -66,7 +66,8 @@ function rails(){if(!Object.keys(S.r).length)return;const a=radj,two=e=>RAIL[e.t
  g.lineCap='butt';g.setLineDash([.04,.075]);line(a,.26,'#77675a',e=>!two(e));line(a,.42,'#77675a',e=>two(e)&&!av(e));line(a,.42,'#a9b3b8',av);g.setLineDash([]);g.lineCap='round';
  line(a,.155,'#27323b',e=>!two(e));line(a,.105,'#b3aa9d',e=>!two(e));
  for(const[w,c,d]of[[.33,'#27323b','#27323b'],[.28,'#b3aa9d','#d3d9db'],[.12,'#27323b','#27323b'],[.07,'#dcd6cb','#eef1f1']]){line(a,w,c,e=>two(e)&&!av(e));line(a,w,d,av)}
- g.lineCap='butt';g.setLineDash([.05,.05]);line(a,.05,'#e09a00',high);g.setLineDash([])}  // cremagliera
+ g.lineCap='butt';g.setLineDash([.05,.05]);line(a,.05,'#e09a00',high);
+ const el=e=>e.el;g.setLineDash([.045,.455]);line(a,.66,'#2e3d49',el);g.setLineDash([]);line(a,.035,'#ffd23f',el)}  // pali e filo elettrico  // cremagliera
 const ASF='#5d6872',FAST='#4b5661',HWY='#3b4650';
 function roads(){const a=adj,t=(...l)=>e=>l.includes(e.t),big=t(2,3),small=e=>e.t!==2&&e.t!==3;g.lineCap=g.lineJoin='round';
  // ponti, ombre, cordoli
@@ -198,7 +199,7 @@ function draw(){const h=hour(),n=h<5?1:h<8?(8-h)/3:h<18?0:h<21?(h-18)/3:1,k=[cam
  if(n){g.fillStyle=`rgba(24,14,62,${n*.46})`;g.fillRect(cam.x-W/cam.z,cam.y-HH/cam.z,2*W/cam.z,2*HH/cam.z)}
  const beams=l=>{if(!n)return;g.fillStyle=`rgba(255,232,150,${n*.4})`;g.beginPath();for(const[x,y,a]of l){const X=x+Math.cos(a)*.12,Y=y+Math.sin(a)*.12;g.moveTo(X,Y);g.lineTo(X+Math.cos(a-.3)*.42,Y+Math.sin(a-.3)*.42);g.lineTo(X+Math.cos(a+.3)*.42,Y+Math.sin(a+.3)*.42);g.closePath()}g.fill()};
  beams(pos.filter(c=>!c[4]&&!(c[3].park>0)));beams(tb.filter(c=>!c[3]&&!c[5]));
- for(const i in stopsOf()){if(!['stop','bstop'].includes(tool)&&+i!==hover&&!(TRAINS&&+i===stSel))continue;disc(px(+i),py(+i),REACH,'#0b57c21f');g.strokeStyle='#0b57c2';g.lineWidth=.04;g.setLineDash([.15,.12]);g.stroke();g.setLineDash([])}
+ for(const i in stopsOf()){if(!['stop','bstop','nav'].includes(tool)&&+i!==hover&&!(TRAINS&&+i===stSel))continue;disc(px(+i),py(+i),TRAINS?reachOf(+i):REACH,'#0b57c21f');g.strokeStyle='#0b57c2';g.lineWidth=.04;g.setLineDash([.15,.12]);g.stroke();g.setLineDash([])}
  for(const i in S.st)station(+i,S.st[i]);for(const i in S.bs)busStop(+i,S.bs[i]);S.b.slice().sort((a,b)=>a.i-b.i).forEach(b=>building(b,n));S.b.forEach(badge);
  longs(true);const up=pos.filter(c=>c[4]>0),ut=tb.filter(c=>c[5]>0);drawCars(up);drawTrains(ut);beams(up);beams(ut.filter(c=>!c[3]));
  drawWorks();if(Kit.on('match')&&S.b[S.ev.b]){const b=S.b[S.ev.b];g.strokeStyle='#ffc93d';g.lineWidth=.08;g.beginPath();g.arc(px(b.i),py(b.i),.85+Math.sin(S.t*4)*.06,0,TAU);g.stroke()}

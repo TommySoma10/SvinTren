@@ -15,6 +15,7 @@ const ROAD=[{n:'Strada',add:0,v:1.15,l:1,hold:.8},{n:'Viale',add:12,v:2,l:1,hold
 // Ferrovie: two = un treno per senso, altrimenti il binario è di un treno alla volta
 const RAIL=[{n:'Binario',add:3,v:1.7},{n:'Doppio binario',add:12,v:2,two:1},{n:'Alta velocità',add:32,v:4.2,two:1},{n:'Viadotto',v:2.6,two:1,fix:24,per:19},{n:'Galleria',v:2.6,two:1,fix:30,per:23}];
 const PARK=2.2,HALT=.57;                         // secondi di sosta in un posto auto, distanza dall'incrocio a cui ci si ferma
+const ELET=9,EXTRA={nav:65,neg:60},NAVR=3.2;                 // fili a tratto, navetta e negozi in fermata, raggio con la navetta
 const COST={lot:45,one:4,round:70,light:50,stop:55,train:90};
 
 const HOMES=[{n:'Casa',max:2},{n:'Schiera',max:3},{n:'Palazzo',max:5},{n:'Torre',max:8}];

@@ -34,7 +34,7 @@ function openPlace(){if((S.turn=(S.turn||0)+1)%2&&openPoi())return true;const c=
  for(const[,k]of c)if(spawn(k)){say('Nuova apertura: '+KINDS[k].n);return true}return false}
 
 // ── Percorsi (Dijkstra). rev = distanze verso src
-const vel=e=>ROAD[e.t].v*e.k*S.fast*(Kit.on('rain')?.66:1),rvel=e=>RAIL[e.t].v*e.k;
+const vel=e=>ROAD[e.t].v*e.k*S.fast*(Kit.on('rain')?.66:1),rvel=e=>RAIL[e.t].v*e.k*(e.el?1.3:1);
 const lk=(a,b,l)=>(a*N+b)*2+l,count=(a,b)=>(lanes.get(lk(a,b,0))?.length||0)+(lanes.get(lk(a,b,1))?.length||0);
 function search(src,links,cost,wall){const D=new Float64Array(N).fill(1e9),F=new Int32Array(N).fill(-1),q=[src];D[src]=0;
  while(q.length){let m=0;for(let j=1;j<q.length;j++)if(D[q[j]]<D[q[m]])m=j;const a=q[m];q[m]=q[q.length-1];q.pop();if(a!==src&&wall(a))continue;
@@ -88,7 +88,7 @@ function phase(i,n,dt){n.g??=0;n.left??=n.len;n.gap=(n.gap||0)-dt;n.left-=dt;con
 
 // ── Un passo di simulazione
 function step(dt){S.t+=dt;Kit.tick();if(!S.over)S.mt=Math.max(S.mt||0,S.tr.length);const day=today(),h=hour(),m=Kit.lv().m,crowd=Kit.on('match')?S.b[S.ev.b]:null;
- for(const b of S.b)if(b.k>=0&&S.t-b.at>8){b.acc+=dt*(.05+.34*peak(b.k,h))*(1+.2*day+.035*day*day)*S.calm*m*(TRAINS?.3+.05*day:1)+(b===crowd?dt*(TRAINS?.3:.6)*m:0);const far=TRAINS&&!Object.keys(S.st).some(s=>dist(+s,b.i)<=REACH);while(b.acc>=(far?2:1)){b.acc-=far?2:1;if(!far||b.wait<=S.cap)b.wait++}}
+ for(const b of S.b)if(b.k>=0&&S.t-b.at>8){b.acc+=dt*(.05+.34*peak(b.k,h))*(1+.2*day+.035*day*day)*S.calm*m*(TRAINS?.3+.05*day:1)+(b===crowd?dt*(TRAINS?.3:.6)*m:0);const far=TRAINS&&!Object.keys(S.st).some(s=>dist(+s,b.i)<=reachOf(+s));while(b.acc>=(far?2:1)){b.acc-=far?2:1;if(!far||b.wait<=S.cap)b.wait++}}
  let over=0;for(const b of S.b)if(b.wait>S.cap)over+=Math.min(b.wait-S.cap,8)*(b.k===4?1.5:1);
  S.pat=Math.min(100,S.pat+(over?-.16*over-.25:.55)*dt);if(S.pat<=0){S.pat=0;S.over=true;end();return}
  if((S.home-=dt)<0)S.home=spawn(-1)?Math.max(9,17-day*.5)/(.6+.4*m)*(S.b[S.b.length-1].max/2)**.7:2;

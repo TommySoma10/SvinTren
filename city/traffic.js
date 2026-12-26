@@ -19,7 +19,7 @@ function move(e,d,i,x){const nd=S.nd[endN(e,d)],k=e.id+(d>0?'+':'-')+i+'>'+x.e.i
 // Tratto del percorso di b in cui può toccare a: null se non si incrociano
 function clash(nd,a,b){if(a.k===b.k)return null;const k=a.k+'|'+b.k;let r=nd.mv.get(k);if(r!==undefined)return r;let lo=1e9,hi=-1;if(a.from!==b.from)for(let i=0;i<=10;i++)for(let j=0;j<=10;j++)if(hyp(a.P[i],b.P[j])<2.35){lo=Math.min(lo,b.c[j]);hi=Math.max(hi,b.c[j])}r=hi<0?null:[lo,a.to===b.to?b.L:hi];nd.mv.set(k,r);return r}
 // ── Percorso più rapido, sapendo quanto si è andati piano di recente
-const freeT=(e)=>G_[e.id].Lu/speed(e),speed=e=>RT[e.t].v*(S.pol?.z30&&RT[e.t].rank<=2?.8:1)*(Kit.on('rain')?.78:1)*(e.ring?.6:1);
+const freeT=(e)=>G_[e.id].Lu/speed(e),speed=e=>RT[e.t].v*(e.vx?.85:1)*(S.pol?.z30&&RT[e.t].rank<=2?.8:1)*(Kit.on('rain')?.78:1)*(e.ring?.6:1);
 function route(from,to,opt={}){const D=new Map,F=new Map,Q=[],push=(k,c,f,e,d)=>{if(c<(D.get(k)??1e9)){D.set(k,c);F.set(k,f);let i=Q.length;Q.push([c,k,e,d]);while(i){const p=i-1>>1;if(Q[p][0]<=c)break;Q[i]=Q[p];i=p;Q[i]=[c,k,e,d]}}},pop=()=>{const t=Q[0],l=Q.pop();if(Q.length){let i=0;for(;;){let j=2*i+1;if(j>=Q.length)break;if(j+1<Q.length&&Q[j+1][0]<Q[j][0])j++;if(Q[j][0]>=l[0])break;Q[i]=Q[j];i=j}Q[i]=l}return t};
  const goalE=to.e;for(const[e,d,s]of from){if(!lanesOf(e,d))continue;const g=G_[e.id];push(lk(e.id,d,0),Math.max(0,(g.Lu-s)/speed(e)),null,e,d);if(e===goalE&&lanesOf(e,d)&&sOn(e,d,to.s)>=s+(opt.min??6))return[{e,d}]}
  let n=0;while(Q.length&&n++<3000){const[c,k,e,d]=pop();if(c>D.get(k)+1e-9)continue;const p=F.get(k);if(e===goalE&&(p||opt.loop)){const o=[];let q=k;while(q!=null){const id=Math.floor(q/16);o.push({e:S.ed[id],d:q%16>7?-1:1});q=F.get(q)}return o.reverse()}

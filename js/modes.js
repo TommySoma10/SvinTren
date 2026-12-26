@@ -14,24 +14,26 @@ const MODI={
  <div class="ln_"><div class="box" id="cats"></div><div class="box run"><button id="undo">Annulla</button></div></div></div>
 <div id="msg" role="status" hidden></div>
 <div id="modal"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>`},
- treni:{css:[],js:['js/common.js', 'js/landmarks.js', 'js/world.js', 'js/data.js', 'js/sim.js', 'js/build.js', 'js/draw.js', 'js/fleet.js', 'js/rail.js', 'js/ui.js'],html:`
+ treni:{css:[],js:['js/common.js', 'js/landmarks.js', 'js/world.js', 'js/data.js', 'js/sim.js', 'js/build.js', 'js/draw.js', 'js/fleet.js', 'js/rail.js', 'js/missions.js', 'js/ui.js'],html:`
 <canvas id="cv" aria-label="Mappa della città: trascina per posare binari"></canvas>
 <div class="top" id="topbar">
  <div class="box state"><button id="pause" aria-pressed="false"></button><button id="speed" aria-label="Velocità">1×</button><div><p><b id="clock">06:00</b><b id="day">Giorno 1</b></p><div class="bar"><i id="pat"></i></div><small id="patT">Pazienza 100%</small></div></div>
  <div class="box now" id="nowbox"><span>Più richiesti ora</span><div id="keys" style="display:contents"></div></div>
  <div class="box nums"><div><b id="money">0</b><small>fondi</small></div><div><b id="trips">0</b><small>viaggi</small></div><button id="menu">Menu</button></div>
 </div>
+<div class="box" id="goalbar" hidden></div>
 <div class="bottom" id="bottom"><div id="hint"></div><div class="box tools" id="tools"></div>
 <div class="box run"><button id="undo">Annulla</button></div></div>
 <div class="box" id="light" hidden></div><div id="msg" role="status" hidden></div>
 <div id="modal"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>`},
- metro:{css:['metro.css'],js:['js/common.js', 'js/landmarks.js', 'js/world.js', 'js/metro.js'],html:`
+ metro:{css:['metro.css'],js:['js/common.js', 'js/landmarks.js', 'js/world.js', 'js/missions.js', 'js/metro.js'],html:`
 <canvas id="cv" aria-label="Sezione del sottosuolo: trascina da una stazione all'altra per scavare"></canvas>
 <div class="top" id="topbar">
  <div class="box state"><button id="pause" aria-pressed="false"></button><button id="speed" aria-label="Velocità">1×</button><div><p><b id="clock">06:00</b><b id="day">Giorno 1</b></p><div class="bar"><i id="air"></i></div><small id="airT">Aria 100%</small></div></div>
  <div class="box now" id="nowbox"><span>Più richiesti ora</span><div id="keys" style="display:contents"></div></div>
  <div class="box nums"><div><b id="money">0</b><small>fondi</small></div><div><b id="trips">0</b><small>passeggeri</small></div><button id="menu">Menu</button></div>
 </div>
+<div class="box" id="goalbar" hidden></div>
 <div class="bottom" id="bottom"><div id="hint"></div><div class="box" id="lines"></div><div class="box" id="acts"></div>
 <div class="box run"><button id="undo">Annulla</button></div></div>
 <div id="msg" role="status" hidden></div><div id="modal"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>`},

@@ -7,8 +7,8 @@ const snap=()=>({e:JSON.stringify(S.e),n:JSON.stringify(S.n),r:JSON.stringify(S.
 function pay(c){c=Math.round(c);if(S.money<c){say('Fondi insufficienti: servono '+c);Kit.fx('no');return false}Kit.fx('build');S.money-=c;stroke.m+=c;stroke.ch=true;return true}
 function refund(c){c=Math.round(c);S.money+=c;stroke.m-=c;stroke.ch=true}
 const TIER={road:0,viale:1,sup:2,auto:3,fly:4,tun:5},RTIER={bin:0,dop:1,av:2,rfly:3,rtun:4};
-const isLong=()=>['fly','tun','rfly','rtun'].includes(tool),isTap=()=>['round','light','stop','train','bstop','bus','tram','linea','lot'].includes(tool),isDel=()=>tool.endsWith('del');
-function link(a,b){const k=key(a,b);if(tool in RTIER)return linkRail(a,b,k);let e=S.e[k];
+const isLong=()=>['fly','tun','rfly','rtun'].includes(tool),isTap=()=>['round','light','stop','train','bstop','bus','tram','linea','lot','nav','neg'].includes(tool),isDel=()=>tool.endsWith('del');
+function link(a,b){const k=key(a,b);if(tool==='elet'){const r=S.r[k];if(!r)return say('I fili vanno sopra i binari: prima serve il binario');if(!r.el&&pay(ELET*Math.max(1,r.L)*S.disc))r.el=1;return changed()}if(tool in RTIER)return linkRail(a,b,k);let e=S.e[k];
  if(tool==='one'){if(!e)return;if(occ[a]||occ[b])return say('Davanti agli edifici serve il doppio senso');const w=e.a===a?1:-1;if(e.w!==w&&pay(COST.one*S.disc))e.w=w;return changed()}
  if(tool==='rails'){if(!e)return say('Il tram corre sulle strade: prima serve la strada');if(e.t===2||e.t===3)return say('Niente tram su superstrade e autostrade');if(!e.tram&&pay(TRAMCOST*Math.max(1,e.L)*S.disc))e.tram=1;return changed()}
  if(S.r[k])return say('Qui passa già la ferrovia');if(S.st[a]||S.st[b])return say('Qui c\'è una fermata');
@@ -28,7 +28,7 @@ function longCheck(a,b){const L=dist(a,b),up=tool==='fly'||tool==='rfly';if(a<0|
  return S.e[key(a,b)]||S.r[key(a,b)]?'Esiste già un collegamento':null}
 function longLink(a,b){const no=longCheck(a,b);if(no!==null){if(no)say(no);return}const r=tool in RTIER,t=r?RTIER[tool]:TIER[tool],T=(r?RAIL:ROAD)[t];
  if(pay(price(a,b,T))){(r?S.r:S.e)[key(a,b)]={a:Math.min(a,b),b:Math.max(a,b),t,w:0,h:0,L:dist(a,b)};S.used|=1<<t;changed()}}
-function erase(i,tap){if(S.perm)return;if(tool==='bdel'){if(tap&&S.bs[i]){delete S.bs[i];refund(BSTOP*.7*S.disc)}else for(const{e}of adj[i])if(e.tram){delete e.tram;refund(TRAMCOST*Math.max(1,e.L)*.7*S.disc)}return changed()}const old=stroke.m;if(tool==='rdel'){if(tap&&S.st[i]){delete S.st[i];refund(COST.stop*.7*S.disc);return changed()}for(const{e}of radj[i]){refund(railCost(e)*.7);delete S.r[key(e.a,e.b)]}}
+function erase(i,tap){if(S.perm)return;if(tool==='bdel'){if(tap&&S.bs[i]){delete S.bs[i];refund(BSTOP*.7*S.disc)}else for(const{e}of adj[i])if(e.tram){delete e.tram;refund(TRAMCOST*Math.max(1,e.L)*.7*S.disc)}return changed()}const old=stroke.m;if(tool==='rdel'){if(tap&&S.st[i]){delete S.st[i];refund(COST.stop*.7*S.disc);return changed()}for(const{e}of radj[i]){refund((railCost(e)+(e.el?ELET*e.L*S.disc:0))*.7);delete S.r[key(e.a,e.b)]}}
  else{if(tap&&S.n[i]){refund(COST[S.n[i].k]*.5*S.disc);delete S.n[i];return changed()}for(const{e}of adj[i]){refund(roadCost(e)*.7);delete S.e[key(e.a,e.b)]}}if(stroke.m!==old)S.used|=256;changed()}
 function control(i,k){
  if(k==='linea'){if(!S.st[i])return say('Tocca una fermata per metterla sulla linea, o toglierla');let l=S.ln.find(l=>l.u===lsel);if(!l){l=newLine();lsel=l.u}toggleStop(l,i);say(lname(l)+': '+(l.s.map(s=>S.st[s].l).join(' ')||'nessuna fermata'));return}
@@ -36,6 +36,7 @@ function control(i,k){
  if(k==='bstop'){if(S.bs[i])return;if(!deg[i]||occ[i])return say('La fermata va su una strada, non davanti alla porta');if(adj[i].some(x=>x.e.t===2||x.e.t===3))return say('Niente fermate su superstrade e autostrade');if(pay(BSTOP*S.disc)){S.bs[i]={q:3,l:letter(S.bs)};changed()}return}
  if(k==='bus'||k==='tram'){if(!S.bs[i])return say('Tocca una fermata per metterci '+(k==='bus'?'un autobus':'un tram'));if(k==='tram'&&!adj[i].some(x=>x.e.tram))return say('Qui mancano i binari del tram');if(pay(BUS[k].c*S.disc)){S.uid=(S.uid||0)+1;stroke.train=S.uid;S.bus.push({u:S.uid,k,at:i,w:.5,cargo:0,seen:{}});say(BUS[k].n+' in servizio');Kit.fx('train');ui()}return}
  if(k==='stop'){if(S.st[i])return;if(!rdeg[i])return say('La fermata va su un binario');if(deg[i])return say('Non sopra un passaggio a livello');if(ter[i]===WATER||ter[i]===MOUNT)return say('Serve terreno solido');if(pay(COST.stop*S.disc)){S.st[i]=newStop();changed()}return}
+ if(k==='nav'||k==='neg'){const s=S.st[i],nv=k==='nav';if(!s)return say('Tocca una fermata');if(s[k])return say(nv?'Qui la navetta passa già':'Qui i negozi ci sono già');if(pay(EXTRA[k]*S.disc)){s[k]=1;say(`Fermata ${s.l}: ${nv?'la navetta raccoglie gente più lontano':'aprono i negozi, 3 fondi in più per ogni arrivo'}`);changed()}return}
  if(k==='train'){if(!S.st[i])return say('Tocca una fermata per metterci un treno');if(pay(COST.train*S.disc)){buyTrain(i);stroke.train=S.uid;Kit.fx('train');say('Treno in servizio');ui()}return}
  if(occ[i]||deg[i]<3)return say('Serve un incrocio con almeno tre strade');if(S.n[i]?.k===k){if(k==='light'){sel=i;panel()}return}
  if(pay(COST[k]*S.disc)){S.used|=k==='light'?64:128;S.n[i]=k==='light'?{k,len:4,auto:true}:{k};delete nodeT[i];sel=k==='light'?i:-1;panel();changed()}}
