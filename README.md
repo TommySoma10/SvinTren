@@ -1,13 +1,15 @@
 # SvinTren
 
-Giochi di gestione dei trasporti per browser, in italiano. Nessuna dipendenza da installare: apri `index.html`.
+Giochi di gestione dei trasporti per browser, in italiano. **Gioca qui: https://tommysoma10.github.io/SvinTren/**
+
+Nessuna dipendenza da installare: in locale basta aprire `index.html`.
 
 | Gioco | Pagina | Cosa si fa |
 | --- | --- | --- |
-| **Svincolo** | `auto.html` | Città 3D da amministrare: strade a mano libera, svincoli, semafori a fasi, rotatorie, autobus e tram, tasse e servizi, carriera in 12 missioni |
-| **Svincolo classico** | `classico.html` | La prima versione, a esagoni |
-| **SvinTren** | `treni.html` | Solo treni: binario semplice e doppio, alta velocità, viadotti, gallerie, fermate, treni |
-| **Talpa** | `metro.html` | Metropolitana in sezione: si scava fra stazioni a profondità diverse, attraverso terra, argilla, roccia e falda |
+| **Svincolo** | [`auto.html`](https://tommysoma10.github.io/SvinTren/auto.html) | Città 3D da amministrare: strade a mano libera, svincoli, semafori a fasi, rotatorie, autobus e tram, tasse e servizi, carriera in 12 missioni |
+| **Svincolo classico** | [`classico.html`](https://tommysoma10.github.io/SvinTren/classico.html) | La prima versione, a esagoni |
+| **SvinTren** | [`treni.html`](https://tommysoma10.github.io/SvinTren/treni.html) | Solo treni: binario semplice e doppio, alta velocità, viadotti, gallerie, fermate, treni |
+| **Talpa** | [`metro.html`](https://tommysoma10.github.io/SvinTren/metro.html) | Metropolitana in sezione: si scava fra stazioni a profondità diverse, attraverso terra, argilla, roccia e falda |
 
 In Svincolo le 71 città vere nascono da dati geografici: coste, fiumi, parchi, rilievo, quartieri, strade principali e monumenti sono nella posizione reale, in scala ridotta. Restano semplificate: le strade minori mancano, i fiumi stretti sono allargati, i monumenti possono spostarsi di poco per stare accanto a una strada.
 
