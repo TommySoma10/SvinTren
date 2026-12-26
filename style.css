@@ -41,10 +41,10 @@ button svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;s
 .daily{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;background:#fff0c2;border-radius:16px;padding:16px 18px;margin-top:16px}.daily h3{margin:0 0 4px}.daily p{margin:0 0 10px;font-size:15px}
 #board{font-size:15px}#board p{margin:0 0 8px}#board ol{margin:0 0 8px;padding-left:24px;max-height:170px;overflow:auto}#board li{margin:3px 0}#board li span{display:inline-block;width:calc(100% - 64px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}#board li b{float:right;font-variant-numeric:tabular-nums}#board button{padding:0 14px;font-weight:600;margin-bottom:6px;background:#fff}#board small{display:block;font-size:13px;color:var(--dim)}
 /* Colonna laterale, eventi, mezzi, obiettivi */
-#side{position:fixed;right:10px;display:grid;gap:6px}#side button{width:50px;height:50px;padding:3px;background:var(--paper);box-shadow:0 1px 0 #0d1f2b30,0 4px 12px #0d1f2b2b;font-size:13px;font-weight:600;line-height:1}#side button:hover{background:var(--soft)}
+#side{position:fixed;right:10px;display:grid;gap:6px}#side button{width:68px;height:50px;padding:3px;background:var(--paper);box-shadow:0 1px 0 #0d1f2b30,0 4px 12px #0d1f2b2b;font-size:13px;font-weight:600;line-height:1}#side button:hover{background:var(--soft)}
 #side svg{display:block;margin:0 auto 2px;width:23px;height:23px}#side button[aria-expanded=true]{background:var(--act);color:#fff}#side #bSnd[aria-pressed=true]{color:var(--ink)}#side #bSnd[aria-pressed=false]{color:#8a969e}
 #event{position:fixed;left:10px;padding:8px 13px;pointer-events:none;max-width:calc(100% - 80px);background:var(--sun)}#event b{font-size:15px;white-space:normal}#event .bar{background:#17222c30}#event i{background:var(--ink)}
-#fleet{position:fixed;right:68px;width:min(330px,calc(100% - 78px));max-height:min(480px,50vh);overflow:auto;padding:12px}
+#fleet{position:fixed;right:86px;width:min(330px,calc(100% - 94px));max-height:min(480px,50vh);overflow:auto;padding:12px}
 #fleet header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}#fleet header b{white-space:normal}#fleet header button{padding:0 12px;font-size:14px}#fleet p{margin:4px 0 8px;font-size:14px}#fleet small{white-space:normal}#fleet [aria-pressed=true] small{color:inherit}
 .veh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:7px 10px;margin-top:6px;font-weight:600}.veh small{font-weight:400}.veh i{width:12px;height:30px;border-radius:4px;flex:none;border:1px solid #17222c33}
 .lab{font-size:15px!important}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{padding:4px 11px;font-size:14px;font-weight:600}.chips small{display:inline;font-weight:400}.chips i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:6px}.car{padding:9px 11px;font-size:14px;background:var(--soft);border-radius:10px}
@@ -61,9 +61,9 @@ button svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;s
 .modi svg{width:34px;height:34px;grid-row:1/4}.modi b{font-size:21px;font-weight:800;line-height:1.1}.modi span{font-size:14px;line-height:1.25}.modi small{font-size:13px;color:var(--dim)}.modi [aria-pressed=true] small{color:inherit}
 @media(max-width:600px){.modi{gap:6px}.modi button{grid-template-columns:1fr;justify-items:center;text-align:center;padding:9px 4px}.modi svg{grid-row:auto;width:28px;height:28px}.modi span{display:none}.modi b{font-size:17px}}
 /* Tasto Costruisci */
-#bBuild{background:var(--act);color:#fff;font-weight:800;font-size:16px;padding:0 18px;display:flex;align-items:center;gap:8px}#bBuild:hover{background:#0a4aa6}#bBuild svg{width:22px;height:22px}#bBuild[aria-pressed=true]{background:var(--ok)}#goBuild{background:var(--act);color:#fff}
-.guarda :is(#tools,#cats,#modes,#lines,#acts,#tabs,#undo){display:none!important}.guarda #bBuild{min-height:52px;padding:0 26px;font-size:18px}.guarda canvas{cursor:grab}
-@media(max-width:600px){#bBuild{padding:0 11px;font-size:15px}}
+#side #bBuild{background:var(--act);color:#fff;font-weight:800;height:60px;letter-spacing:-.2px}#side #bBuild:hover{background:#0a4aa6}#side #bBuild svg{width:26px;height:26px}#side #bBuild[aria-pressed=true]{background:var(--ok)}#goBuild{background:var(--act);color:#fff}
+.guarda :is(#tools,#cats,#modes,#lines,#acts,#tabs,#undo){display:none!important}.guarda .run,.run:not(:has(button:not([hidden]))){display:none}.guarda canvas{cursor:grab}
+@media(max-height:560px){.now{display:none}.bottom{right:88px}[data-mode=auto] .bottom{right:162px}#side{grid-template-rows:repeat(4,auto);grid-auto-flow:column;direction:rtl}#side button{direction:ltr}}
 /* Carriera, uguale nelle tre modalità */
 #goalbar{position:fixed;left:10px;padding:7px 13px;font-size:14px;max-width:calc(100% - 84px)}#goalbar b{font-size:14px;white-space:normal}#goalbar span{color:var(--dim)}
 .pg{margin:4px 0 12px}.pg button{font-weight:600}.rank b{background:var(--sun);border-radius:8px;padding:3px 10px 2px;margin-right:6px}
@@ -78,3 +78,6 @@ button svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;s
 /* Codice di salvataggio */
 #card textarea{display:block;width:100%;box-sizing:border-box;font:600 14px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:#f4f7f6;border:2px solid #b9c5c3;border-radius:12px;padding:10px 12px;margin:0 0 10px;resize:none;overflow-wrap:anywhere}#card textarea:focus{outline:3px solid var(--act);outline-offset:1px}.got{background:#f4f7f6;border-radius:14px;padding:13px 16px;margin:12px 0}.got ul{margin:4px 0 10px}
 #card .row+textarea,#card .row+.row{margin-top:10px}#card textarea+.row{margin-bottom:10px}
+/* Marchio */
+.logo{width:1.35em;height:1.35em;vertical-align:-.36em;margin-right:.24em}
+@media(max-width:600px){#side{right:6px}#side button{width:66px}#fleet{right:78px;width:calc(100% - 86px)}}

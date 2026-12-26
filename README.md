@@ -1,3 +1,5 @@
+<img src="img/anteprima.jpg" alt="Svincolo: strade, treni e metro" width="800">
+
 # Svincolo
 
 Un gioco di trasporti per browser, in italiano, con tre modalità. **Gioca qui: https://tommysoma10.github.io/SvinTren/**
