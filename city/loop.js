@@ -4,7 +4,7 @@ const CCAR=['#f4f4f0','#d8432f','#2f6fb5','#30383e','#c9cdd0','#e0a51c','#3f8f6b
 const TYC={suv:'#46586a',taxi:'#fbd23a',van:'#f4f4f0',truck:'#d8553a',res:'#ff6a1f'};for(const k in TYC)TYC[k]=new THREE.Color(TYC[k]);
 function resize(){W=innerWidth;HH=innerHeight;const r=Math.min(devicePixelRatio||1,[1,1.25,1.75][quality]);R3.setPixelRatio(r);R3.setSize(W,HH,false);camera.aspect=W/HH;camera.updateProjectionMatrix();const q=devicePixelRatio||1;ov.width=W*q;ov.height=HH*q}
 function camStep(dt){const f=1-Math.exp(-dt*9);cam.d+=(cam.td-cam.d)*f;cam.x+=(cam.tx-cam.x)*f;cam.y+=(cam.ty-cam.y)*f;const z=Math.max(0,landH(cam.x,cam.y))*.8,c=Math.cos(cam.pitch)*cam.d;camera.position.set(cam.x+Math.sin(cam.yaw)*c,z+Math.sin(cam.pitch)*cam.d,cam.y+Math.cos(cam.yaw)*c);const fl=Math.max(4,drawH(camera.position.x,camera.position.z)+9);if(camera.position.y<fl)camera.position.y=fl;camera.lookAt(cam.x,z,cam.y);camera.near=Math.max(3,cam.d*.05);camera.updateProjectionMatrix();camera.updateMatrixWorld()}
-const clampCam=()=>{cam.tx=Math.max(-WX,Math.min(WX,cam.tx));cam.ty=Math.max(-WY,Math.min(WY,cam.ty));cam.td=Math.max(70,Math.min(1050,cam.td));cam.pitch=Math.max(.42,Math.min(1.45,cam.pitch))};
+const clampCam=()=>{cam.tx=Math.max(-WX,Math.min(WX,cam.tx));cam.ty=Math.max(-WY,Math.min(WY,cam.ty));cam.td=Math.max(70,Math.min(WX*1.75,cam.td));cam.pitch=Math.max(.42,Math.min(1.45,cam.pitch))};
 // Schermo ↔ mondo
 const V3=()=>V3.o??=new THREE.Vector3;
 function project(x,y,z){const v=V3().set(x,z,y).project(camera);return[(v.x+1)/2*W,(1-v.y)/2*HH,v.z]}

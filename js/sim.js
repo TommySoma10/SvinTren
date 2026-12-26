@@ -8,17 +8,18 @@ const nb=(i,d)=>{const r=i/C|0,c=i%C,o=r&1,[dc,dr]=[[1,0],[o,-1],[o-1,-1],[-1,0]
 const key=(a,b)=>a<b?a*N+b:b*N+a,dist=(a,b)=>Math.hypot(px(a)-px(b),py(a)-py(b));
 const axis=(a,b)=>((Math.round(-Math.atan2(py(b)-py(a),px(b)-px(a))/(TAU/6))%3)+3)%3;
 const hour=()=>(6+S.t/DAY*24)%24,today=()=>S.t/DAY;
-function terrain(){N=C*R;const f=terrainOf(S.map,S.seed,C,R);ter=[];for(let i=0;i<N;i++)ter[i]=f(i%C,i/C|0);scenery(f)}
+function terrain(){N=C*R;const f=terrainOf(S.map,S.seed,C,R,S.geo);ter=[];for(let i=0;i<N;i++)ter[i]=f(i%C,i/C|0);scenery(f)}
 function index(){rev++;occ={};S.b.forEach(b=>occ[b.i]=b);const mk=()=>Array.from({length:N},()=>[]);adj=mk();out=mk();inn=mk();radj=mk();
  for(const k in S.e){const e=S.e[k];e.h??=0;e.L??=1;e.k=e.t>3?1:Math.min(TSLOW[ter[e.a]],TSLOW[ter[e.b]]);adj[e.a].push({to:e.b,e});adj[e.b].push({to:e.a,e});if(!TRAINS&&S.ev?.k==='works'&&S.ev.e===k)continue;
   if(e.w>=0){out[e.a].push({to:e.b,e});inn[e.b].push({to:e.a,e})}if(e.w<=0){out[e.b].push({to:e.a,e});inn[e.a].push({to:e.b,e})}}
  for(const k in S.r){const e=S.r[k];e.L??=1;e.k=e.t>2?1:Math.min(TSLOW[ter[e.a]],TSLOW[ter[e.b]]);radj[e.a].push({to:e.b,e});radj[e.b].push({to:e.a,e})}
  deg=adj.map(l=>l.length);rdeg=radj.map(l=>l.length);for(const i in S.n)if(!deg[i])delete S.n[i];for(const i in S.st)if(!rdeg[i])delete S.st[i];for(const i in S.bs)if(!deg[i]||occ[i])delete S.bs[i]}
 const upgrade=()=>{S.r??={};S.st??={};S.tr??=[];S.rt??=0;S.bs??={};S.bus??=[];S.b.forEach(b=>b.h??=0);for(const i in S.st)S.st[i].l??=letter(S.st);S.tr.forEach((t,i)=>{t.u??=S.uid=(S.uid||0)+1;t.past??=t.prev!=null?[t.prev]:[]});Kit.fill(S);railUpgrade()};
-function newGame(map,seed=Math.random()*999|0,grid,daily){[C,R]=grid||(innerWidth<innerHeight?[20,34]:[34,24]);const M=MAPS[map],UNIT=unitOf(C,R);
- S={v:1,map,seed,C,R,perm:hard,t:0,d:0,money:(TRAINS?640:240)+(hard?80:0),pat:100,trips:0,lost:0,b:[],e:{},n:{},r:{},st:{},tr:[],ln:[],bs:{},bus:[],rt:0,fast:1,disc:1,calm:1,inc:TRAINS?8:INCOME,home:14,dest:46,rad:4.2,over:false};Kit.build(false);Kit.begin(S,daily);vsel=0;lsel=0;stSel=-1;genT=0;relines();Kit.panel('');
+function newGame(map,seed=Math.random()*999|0,grid,daily){[C,R]=grid||(TRAINS?innerWidth<innerHeight?[28,50]:[48,34]:innerWidth<innerHeight?[20,34]:[34,24]);const M=mapOf(map,1),UNIT=unitOf(C,R);
+ S={v:1,geo:hasGeo(map)?1:0,map,seed,C,R,perm:hard,t:0,d:0,money:(TRAINS?640:240)+(hard?80:0),pat:100,trips:0,lost:0,b:[],e:{},n:{},r:{},st:{},tr:[],ln:[],bs:{},bus:[],rt:0,fast:1,disc:1,calm:1,inc:TRAINS?8:INCOME,home:14,dest:46,rad:4.2,over:false};Kit.build(false);Kit.begin(S,daily);vsel=0;lsel=0;stSel=-1;genT=0;relines();Kit.panel('');
  cars=[];undo=[];sel=-1;nodeT={};lanes=new Map;resv=new Map;shut=new Set;pops=[];terrain();index();
- const tx=M.at?C/2+M.at[0]*UNIT:C/2,ty=M.at?R*H/2+M.at[1]*UNIT:R*H/2-(map==='golfo'?R*.1:0);let bd=1e9;for(let i=0;i<N;i++)if(ter[i]===LAND){const d=(px(i)-tx)**2+(py(i)-ty)**2;if(d<bd){bd=d;S.c=i}}
+ if(S.geo){let bs=-1e9;for(let i=0;i<N;i++){if(ter[i]!==LAND)continue;const d=Math.hypot(px(i)-C/2,py(i)-R*H/2);if(d>11)continue;let v=-d*1.6;for(let j=0;j<N;j++)if(dist(i,j)<4.6)v+=ter[j]===LAND?1:ter[j]===WATER?-.6:0;if(v>bs){bs=v;S.c=i}}}
+ else{const tx=M.at?C/2+M.at[0]*UNIT:C/2,ty=M.at?R*H/2+M.at[1]*UNIT:R*H/2-(map==='golfo'?R*.1:0);let bd=1e9;for(let i=0;i<N;i++)if(ter[i]===LAND){const d=(px(i)-tx)**2+(py(i)-ty)**2;if(d<bd){bd=d;S.c=i}}}
  while(!spawn(0));for(let k=0;k<3;k++)while(!spawn(-1));applyMode();cam.auto=true;fit(true);paused=false;ui()}
 function spawn(k){const free=[],K=KINDS[k];
  for(let i=0;i<N;i++){if(ter[i]!==LAND&&ter[i]!==HILL||occ[i]||deg[i]||rdeg[i]||dist(i,S.c)>S.rad)continue;let land=0,sea=0;for(let d=0;d<6;d++){const j=nb(i,d);if(j>=0)ter[j]===WATER?sea++:ter[j]===MOUNT||land++}
@@ -27,7 +28,7 @@ function spawn(k){const free=[],K=KINDS[k];
  let h=0;if(k<0){const d=today(),l=[0,0,0];if(d>=1)l.push(1,1);if(d>=3)l.push(2,2);if(d>=5)l.push(3);h=l[Kit.rnd()*l.length|0]}
  const max=k<0?HOMES[h].max+(TRAINS?0:Kit.lv().cars):0;S.b.push({i:free[Kit.rnd()*free.length|0],k,h,wait:0,inc:0,idle:max,max,at:S.t,acc:0});index();return true}
 // Un punto d'interesse apre nella casella libera più vicina al suo posto vero
-function openPoi(){const UNIT=unitOf(C,R);const L=MAPS[S.map].poi||[],q=L.findIndex(p=>!S.b.some(b=>b.name===p[0])&&dist(near1(p),S.c)<S.rad+3.5&&Math.hypot(px(near1(p))-C/2-p[1]*UNIT,py(near1(p))-R*H/2-p[2]*UNIT)<=3.2);if(q<0)return false;const p=L[q],i=near1(p);if(i<0)return false;
+function openPoi(){const UNIT=unitOf(C,R);const L=mapOf(S.map).poi||[],q=L.findIndex(p=>!S.b.some(b=>b.name===p[0])&&dist(near1(p),S.c)<S.rad+3.5&&Math.hypot(px(near1(p))-C/2-p[1]*UNIT,py(near1(p))-R*H/2-p[2]*UNIT)<=3.2);if(q<0)return false;const p=L[q],i=near1(p);if(i<0)return false;
  S.b.push({i,k:8,h:0,name:p[0],form:p[3],wait:0,inc:0,idle:0,max:0,at:S.t,acc:0});index();say('Apre al pubblico: '+p[0]);return true}
 function near1(p){const UNIT=unitOf(C,R);let m=0,bd=1e9;for(let i=0;i<N;i++){if(ter[i]!==LAND&&ter[i]!==HILL||occ[i]||deg[i]||rdeg[i]||S.b.some(b=>dist(b.i,i)<(b.k<0?1.5:2.3)))continue;const d=(px(i)-C/2-p[1]*UNIT)**2+(py(i)-R*H/2-p[2]*UNIT)**2;if(d<bd){bd=d;m=i}}return bd<1e9?m:-1}
 function openPlace(){if((S.turn=(S.turn||0)+1)%2&&openPoi())return true;const c=KINDS.map((K,k)=>[S.b.filter(b=>b.k===k).length+Kit.rnd()*.5,k]).filter(([,k])=>KINDS[k].day<=today()).sort((a,b)=>a[0]-b[0]);

@@ -1,5 +1,9 @@
 // Terreno e rete stradale a forma libera. Unità: metri. x verso est, y verso sud, z in alto.
-const UG=350,WX=600,WY=430,GS=8;                      // metri per unità geografica, mezza mappa, passo del terreno
+const GS=8;                                          // passo del terreno
+// Misure della mappa: UG metri per unità geografica, WX e WY mezza mappa giocabile, EX ed EY fin dove arriva il paesaggio
+let UG,WX,WY,EX,EY;const AC=40;let AW=0,AH=0;
+// Le partite della prima edizione (senza S.big) si riaprono sulla loro mappa più piccola
+function setSize(big){[UG,WX,WY]=big?[525,900,645]:[350,600,430];const k=big?1.4:1.55;EX=WX*k;EY=WY*k*1.12;AW=Math.ceil(WX*2/AC);AH=Math.ceil(WY*2/AC)}setSize(1);
 const LW=3.4;                                        // larghezza di una corsia
 // l = corsie per senso, med = spartitraffico, sw = marciapiede, v = velocità (m/s), c = costo al metro, m = manutenzione, front = edifici ai lati
 const RT=[
@@ -17,11 +21,10 @@ const laneOff=(e,d,i)=>{const r=RT[e.t];if(r.one)return 0;if(e.dir){const n=r.l*
 let S=null;                                          // la partita
 // ── Terreno
 let TW=0,TH=0,HT=null,TT=null;                       // colonne, righe, quote naturali, tipo di suolo
-const EXT=1.55,EX=WX*EXT,EY=WY*EXT*1.12;             // il paesaggio continua oltre la mappa giocabile
 function ownF(map,seed){const M=MAPS[map],n=noise(seed),m=noise(seed+9);RIVER=.062;return M.f||((x,y)=>{const f=n(x*3.1+9,y*3.1+9)-.5,u=x/1.7,v=y/1.25;let w;if(map==='golfo')w=Math.hypot((u-.1)*1.7,(v-.75)*1.05)<.72+f*.45;else if(map==='fiume')w=Math.abs(v-Math.sin(u*2.6+seed)*.22)<.1+f*.06;else w=n(x*2.4+4,y*2.4+4)<.36;return w||Math.max(Math.abs(u),Math.abs(v))+f*.25>1.35?WATER:m(x*4.3+3,y*4.3+3)>.7?WOOD:LAND});}
 // Città vere: dati di city/atlas.js (OpenStreetMap). Ritorna {suolo, quote, strade, quartieri, acque, luoghi}
-const REAL={};function real(map){const A=typeof ATLAS==='undefined'?null:ATLAS[map];if(!A)return null;if(REAL[map])return REAL[map];const w=Math.ceil(EX*2/GS)+1,h=Math.ceil(EY*2/GS)+1,t=new Uint8Array(w*h),b=atob(A.t);let k=0;for(let i=0;i<b.length;i++){const q=b.charCodeAt(i);for(let n=q&31;n--;)t[k++]=q>>5}const H8=Uint8Array.from(atob(A.h),c=>c.charCodeAt(0)),hw=Math.ceil(w/3),hh=Math.ceil(h/3),z=(c,r)=>{c=Math.min(hw-1.001,c/3);r=Math.min(hh-1.001,r/3);const i=c|0,j=r|0,u=c-i,v=r-j,q=j*hw+i;return((H8[q]*(1-u)+H8[q+1]*u)*(1-v)+(H8[q+hw]*(1-u)+H8[q+hw+1]*u)*v)/2};
- return REAL[map]={w,h,t,z,s:A.s,m:A.m,area:A.a,water:A.w,poi:A.p.map(p=>[p[0],Math.max(42-WX,Math.min(WX-42,p[1])),Math.max(42-WY,Math.min(WY-42,p[2])),p[3]]),r:A.r.map(r=>({n:r[0],c:r[1],p:r.slice(2).reduce((o,v,i)=>(i%2?o[o.length-1].push(v):o.push([v]),o),[])}))}}
+const REAL={};function real(map,old=S&&!S.big&&S.map===map){const A=(old?self.ATLAS1:typeof ATLAS==='undefined'?null:ATLAS)?.[map],id=map+(old?1:'');if(!A)return null;if(REAL[id])return REAL[id];const w=Math.ceil(EX*2/GS)+1,h=Math.ceil(EY*2/GS)+1,t=new Uint8Array(w*h),b=atob(A.t);let k=0;for(let i=0;i<b.length;i++){const q=b.charCodeAt(i);for(let n=q&31;n--;)t[k++]=q>>5}const H8=Uint8Array.from(atob(A.h),c=>c.charCodeAt(0)),hw=Math.ceil(w/3),hh=Math.ceil(h/3),z=(c,r)=>{c=Math.min(hw-1.001,c/3);r=Math.min(hh-1.001,r/3);const i=c|0,j=r|0,u=c-i,v=r-j,q=j*hw+i;return((H8[q]*(1-u)+H8[q+1]*u)*(1-v)+(H8[q+hw]*(1-u)+H8[q+hw+1]*u)*v)/2};
+ return REAL[id]={w,h,t,z,s:A.s,m:A.m,area:A.a,water:A.w,poi:A.p.map(p=>[p[0],Math.max(42-WX,Math.min(WX-42,p[1])),Math.max(42-WY,Math.min(WY-42,p[2])),p[3]]),r:A.r.map(r=>({n:r[0],c:r[1],p:r.slice(2).reduce((o,v,i)=>(i%2?o[o.length-1].push(v):o.push([v]),o),[])}))}}
 const poiOf=m=>real(m)?.poi||(MAPS[m].poi||[]).map(p=>[p[0],p[1]*UG,p[2]*UG,p[3]]),areaOf=m=>real(m)?.area||(AREAS[m]||[]).map(a=>[a[0],a[1]*UG,a[2]*UG]);
 function makeTerrain(){const n=noise(S.seed),m=noise(S.seed+9),big=noise(S.seed+31),base=[2.6,4,-7,40,15,1.3];TW=Math.ceil(EX*2/GS)+1;TH=Math.ceil(EY*2/GS)+1;let h=new Float32Array(TW*TH);TT=new Uint8Array(TW*TH);
  const Q=real(S.map),own=Q?0:ownF(S.map,S.seed);

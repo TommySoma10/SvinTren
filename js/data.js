@@ -72,7 +72,7 @@ function noise(seed){const h=(x,y)=>{const n=Math.sin(x*127.1+y*311.7+seed*74.7)
 // Caselle per unità geografica. Le partite salvate prima usano la griglia 24×17 (o 14×24)
 const unitOf=(C,R)=>Math.min(C,R)<18?7.2:10;
 // Restituisce una funzione (colonna, riga) → terreno
-function terrainOf(map,seed,C,R){const M=MAPS[map],UNIT=unitOf(C,R),n=noise(seed),m=noise(seed+9);
+function terrainOf(map,seed,C,R,geo){const M=mapOf(map,geo),UNIT=unitOf(C,R),n=noise(seed),m=noise(seed+9);
  return(c,r)=>{RIVER=UNIT<8?.08:.062;const X=c+(r&1)*.5,Y=r*H,x=X/C*2-1,y=Y/(R*H)*2-1;
   if(M.f)return M.f((X-C/2)/UNIT,(Y-R*H/2)/UNIT,n(X/2.6+40,Y/2.6+40));
   const f=n(X/3.2,Y/3.2)-.5;let w;
@@ -97,4 +97,10 @@ const AREAS={
 for(const w of WORLD){AREAS[w.id]=w.areas;MAPS[w.id]={n:w.n,d:w.d,real:1,grp:w.grp,at:w.at,poi:w.poi,t:[],q:w.q,
  f(x,y,n){const q=w.q,on=l=>l.some(([a,b,r])=>near(x,y,a,b,r+(n-.5)*.05)),wide=RIVER*1.35;if(q.S.some(p=>inside(x,y,p))&&!q.L.some(p=>inside(x,y,p)))return WATER;if(q.R.some(p=>segD(x,y,p)<RIVER)||q.B.some(p=>segD(x,y,p)<wide)&&!q.L.some(p=>inside(x,y,p)))return WATER;
   return on(q.M)?MOUNT:on(q.H)?HILL:on(q.P)?MARSH:on(q.W)||n>.79?WOOD:LAND}}}
+// Geografia vera, da js/geo.js: stesse regole, terreno e luoghi presi dai dati. 1 unità = 375 m di gioco, una casella 37,5
+const GK=375,GFORM={colosseo:'arena',stadium:'arena',mole:'tower',redtower:'tower',spires:'church',belltower:'tower',oldbridge:'bridge',stonebridge:'bridge',archbridge:'bridge',suspension:'bridge',rialto:'bridge',arch:'castle',gate:'castle',palace:'castle',japcastle:'pagoda',clock:'tower',twotowers:'tower',eiffel:'tower',tvtower:'tower',obelisk:'tower',christ:'tower',liberty:'tower',galata:'tower',minaret:'mosque',sagrada:'church',opera:'dome',rotunda:'dome',pearl:'tower',atomium:'fountain',wheel:'fountain',windmill:'lighthouse',burj:'skyscraper',empire:'skyscraper',transam:'skyscraper',petronas:'skyscraper',t101:'skyscraper',sands:'skyscraper',peak:'fountain',station:'museum',temple:'museum'};
+const GMAP={},hasGeo=k=>typeof GEO!=='undefined'&&!!GEO[k];
+function mapOf(k,geo=S?.geo){if(!geo||!hasGeo(k))return MAPS[k];if(GMAP[k])return GMAP[k];const G=GEO[k],w=158,h=127,t=new Uint8Array(w*h),b=atob(G.t);let n=0;for(let i=0;i<b.length;i++){const q=b.charCodeAt(i);for(let j=q&31;j--;)t[n++]=q>>5}
+ const at=(x,y)=>t[Math.max(0,Math.min(h-1,Math.round((y*GK+1011.36)/16)))*w+Math.max(0,Math.min(w-1,Math.round((x*GK+1260)/16)))],u=([s,x,y,f])=>[s,x/GK,y/GK,GFORM[f]||f];
+ return GMAP[k]={...MAPS[k],at:[0,0],geo:G,f:(x,y)=>{const q=at(x,y);return q===6?LAND:q},urb:(x,y)=>at(x,y)===6,poi:G.p.map(u),areas:G.a.map(u),t:G.w.map(u)}}
 for(const k in MAPS)MAPS[k].grp??=MAPS[k].real?'it':'fa';

@@ -20,9 +20,9 @@ Ogni modalità ha una carriera: 12 missioni in Strade, 8 in Treni e 8 in Metro (
 
 La prima versione di Svincolo, a esagoni, resta in [`classico.html`](https://tommysoma10.github.io/SvinTren/classico.html). `auto.html`, `treni.html` e `metro.html` portano alla modalità giusta.
 
-In Strade le 71 città vere nascono da dati geografici: coste, fiumi, parchi, rilievo, quartieri, strade principali e monumenti sono nella posizione reale, in scala ridotta. Restano semplificate: le strade minori mancano, i fiumi stretti sono allargati, i monumenti possono spostarsi di poco per stare accanto a una strada.
+In Strade le 71 città vere nascono da dati geografici: coste, fiumi, parchi, rilievo, quartieri, strade principali e monumenti sono nella posizione reale, in scala ridotta. Strade minori, campi e ferrovie esistenti sono disegnati sul terreno, e oltre il bordo giocabile la città vera continua. Restano semplificati: i fiumi stretti sono allargati, i monumenti possono spostarsi di poco per stare accanto a una strada.
 
-In Treni e Metro le città sono versioni semplificate, disegnate a mano: fiumi, coste, rilievi e monumenti sono al loro posto solo in modo approssimativo.
+Treni usa la stessa geografia su una griglia a caselle: fiumi, coste, boschi, viali, ferrovie e quartieri veri. Metro mostra una sezione da ovest a est, con quartieri, monumenti, fiumi e mare nell'ordine vero; le profondità sono inventate. Le partite salvate prima di questa edizione si riaprono sulle mappe di allora.
 
 ## Cosa c'è in ogni modalità
 
@@ -45,7 +45,9 @@ Svincolo classico ha anche autobus e tram, nella scheda "Bus e tram".
 
 - `js/modes.js`: le tre modalità e i file che caricano
 - `js/common.js`: menu delle modalità, traffico, eventi, obiettivi, sfida del giorno, classifica, suoni
-- `js/world.js`: le 60 città del mondo
+- `js/world.js`: le 60 città del mondo nella prima versione disegnata a mano, usata per nomi, partite vecchie e versione a esagoni
+- `js/geo.js`: geografia vera per Treni e Metro, generata da `tools/geo.js`
+- `city/atlas.js` e `city/suolo/`: geografia vera di Strade, generata da `tools/`; `city/atlas1.js` serve solo alle partite vecchie
 - `js/fleet.js`: autobus, tram, gestione dei mezzi, eventi e obiettivi di Treni e di Svincolo classico
 - `js/rail.js`: linee, passeggeri, interscambi e carrozze di Treni
 - `js/data.js`: terreni, strade, ferrovie, edifici, città e punti d'interesse
@@ -91,6 +93,7 @@ node test/extra.js auto|treni|metro         # traffico, sfida, stelle, mezzi, ev
 node test/look.js cartella auto parigi       # partita già avviata, per guardare la grafica
 node test/rail.js                           # linee, cambi, carrozze, vecchi salvataggi
 node test/board.js                          # classifica con un archivio finto
+node test/vecchie.js salvataggio.json     # le partite della prima edizione si riaprono
 node test/maps.js                           # geografia di tutte le mappe
 node test/levels.js                         # effetto dei livelli di traffico
 node test/bot.js roma 15 auto               # giocatore automatico: mappa, giorni, auto|treni
