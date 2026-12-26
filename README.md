@@ -75,6 +75,7 @@ Servono Node e Playwright.
 ```
 node test/modi.js desk|phone                # scelta della modalità, partite in sospeso, vecchi indirizzi
 node test/carriera.js treni|metro|strade [desk|phone]  # missioni e strumenti nuovi con clic veri
+node test/guida.js treni|metro|strade [desk|phone]  # segue solo la freccia della guida fino in fondo
 node test/missions.js treni|metro [da] [a]  # un giocatore automatico prova le missioni
 node test/ui3.js desk|phone                  # Strade: prove con input reali
 node test/cities.js [parte parti]           # Strade: tutte le città vere
