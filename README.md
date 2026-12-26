@@ -1,14 +1,17 @@
 # SvinTren
 
-Tre giochi di gestione dei trasporti per browser, in italiano. Nessuna dipendenza da installare: apri `index.html`.
+Giochi di gestione dei trasporti per browser, in italiano. Nessuna dipendenza da installare: apri `index.html`.
 
 | Gioco | Pagina | Cosa si fa |
 | --- | --- | --- |
-| **Svincolo** | `auto.html` | Solo auto: strade, viali, superstrade, autostrade, ponti, cavalcavia, gallerie, semafori, rotatorie, sensi unici |
+| **Svincolo** | `auto.html` | Città 3D da amministrare: strade a mano libera, svincoli, semafori a fasi, rotatorie, autobus e tram, tasse e servizi, carriera in 12 missioni |
+| **Svincolo classico** | `classico.html` | La prima versione, a esagoni |
 | **SvinTren** | `treni.html` | Solo treni: binario semplice e doppio, alta velocità, viadotti, gallerie, fermate, treni |
 | **Talpa** | `metro.html` | Metropolitana in sezione: si scava fra stazioni a profondità diverse, attraverso terra, argilla, roccia e falda |
 
-Le città vere sono versioni semplificate, disegnate a mano: fiumi, coste, rilievi e monumenti sono al loro posto solo in modo approssimativo.
+In Svincolo le 71 città vere nascono da dati geografici: coste, fiumi, parchi, rilievo, quartieri, strade principali e monumenti sono nella posizione reale, in scala ridotta. Restano semplificate: le strade minori mancano, i fiumi stretti sono allargati, i monumenti possono spostarsi di poco per stare accanto a una strada.
+
+Negli altri giochi le città sono versioni semplificate, disegnate a mano: fiumi, coste, rilievi e monumenti sono al loro posto solo in modo approssimativo.
 
 ## Cosa c'è in ogni gioco
 
@@ -21,11 +24,11 @@ Le città vere sono versioni semplificate, disegnate a mano: fiumi, coste, rilie
 - **Sfida del giorno**: stessa città e stessa partenza per tutti. La classifica condivisa funziona solo nella pagina su claude.ai
 - **Suoni e musica** generati dal browser, senza file. Il tasto M li spegne
 
-In Svincolo ogni luogo ha 4 posti auto, ampliabili a 8: quando sono pieni le auto aspettano in strada.
+In Svincolo classico ogni luogo ha 4 posti auto, ampliabili a 8: quando sono pieni le auto aspettano in strada.
 
 In SvinTren ogni passeggero ha una meta. I treni viaggiano su linee; dove due linee si incontrano nasce un interscambio, che si amplia con binari, banchine e sottopassi. I treni si compongono: tre locomotive e quattro tipi di carrozza, con peso, posti e tempi di sosta diversi. In Talpa le stazioni con più linee diventano grandi interscambi.
 
-Svincolo ha anche autobus e tram, nella scheda "Bus e tram".
+Svincolo classico ha anche autobus e tram, nella scheda "Bus e tram".
 
 ## Codice
 
@@ -39,12 +42,31 @@ Svincolo ha anche autobus e tram, nella scheda "Bus e tram".
 - `js/draw.js`, `js/landmarks.js`: disegno
 - `js/ui.js`: interfaccia e salvataggi di Svincolo e SvinTren
 - `js/metro.js`: tutto Talpa
+- `city/`: il nuovo Svincolo. `net.js` terreno e rete, `traffic.js` auto e incroci, `city.js` crescita e conti, `campaign.js` carriera, `view.js`, `models.js`, `landmarks.js` e `loop.js` scena 3D, `ui.js` interfaccia, `atlas.js` dati delle città
+- `tools/`: come si rigenera `city/atlas.js`
+
+## Dati e licenze
+
+- Mappe di Svincolo: dati © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licenza ODbL, presi da [Overture Maps](https://overturemaps.org). `city/atlas.js` è una base di dati derivata, anch'essa sotto ODbL
+- Altitudini: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
+- `city/three.min.js`: [three.js](https://threejs.org), licenza MIT
+
+```
+node tools/places.js cartella       # coordinate dei monumenti
+python tools/fetch.py cartella      # acque, parchi, strade, quartieri
+python tools/dem.py cartella        # altitudini
+python tools/atlas.py cartella      # scrive city/atlas.js
+```
 
 ## Prove
 
 Servono Node e Playwright.
 
 ```
+node test/ui3.js desk|phone                  # Svincolo: prove con input reali
+node test/cities.js [parte parti]           # Svincolo: tutte le città vere
+node test/junctions.js                      # Svincolo: portata degli incroci
+node test/bot3.js torino 6 1 0              # Svincolo: giocatore automatico, mappa giorni livello missione
 node test/ui.js [cartella screenshot] [auto|treni|metro]       # prove con input reali sui tre giochi
 node test/extra.js auto|treni|metro         # traffico, sfida, stelle, mezzi, eventi, tutte le città
 node test/look.js cartella auto parigi       # partita già avviata, per guardare la grafica

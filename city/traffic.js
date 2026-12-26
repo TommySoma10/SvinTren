@@ -39,7 +39,7 @@ function lights(dt){for(const n in S.nd){const nd=S.nd[n];if(nd.ct!=='light')con
 const green=(nd,e,t)=>{const p=nd.mv?.get('ph')?.[nd.f||0];return!!p&&p.ids.includes(e.id)&&nd.tl>2.6&&(p.left===2||(p.left===1?t==='L':t!=='L'))};
 const signalOf=(nd,e)=>{const p=nd.mv?.get('ph')?.[nd.f||0];return!p||!p.ids.includes(e.id)||nd.tl<1?0:nd.tl<2.6?1:2};
 // Si può entrare nell'incrocio?
-function mayGo(c,nd,n,m,dist,inside,front){c.blk=false;const e=c.r[c.k].e,d=c.r[c.k].d,tail=tailOf(m.to);let room=tail?tail.s-tail.len+(tail.v>4?6:0):G_[m.e.id].Lu+6;for(const o of inside)if((o.go||o.m).to===m.to&&o!==c)room-=o.len+2;if(m.e.ring&&!e.ring){const N=S.rb.find(r=>r.i===m.e.ring);if((RN.get(m.e.ring)||0)>=(N?.cap||4)){c.blk=true;return false}}
+function mayGo(c,nd,n,m,dist,inside,front){c.blk=false;const e=c.r[c.k].e,d=c.r[c.k].d,tail=tailOf(m.to);let room=tail?tail.s-tail.len+(tail.v>4?6:0):Math.max(c.len+2,G_[m.e.id].Lu+6);for(const o of inside)if((o.go||o.m).to===m.to&&o!==c)room-=o.len+2;if(m.e.ring&&!e.ring){const N=S.rb.find(r=>r.i===m.e.ring);if((RN.get(m.e.ring)||0)>=(N?.cap||4)){c.blk=true;return false}}
  if(room<(e.ring&&m.e.ring?1:c.len+1.5)){c.blk=true;return false}
  const urgent=c.ty==='res',L=adjN[n].length;if(L<3)return true;if(nd.ct==='light'){if(!urgent&&!green(nd,e,m.t)&&!(m.t==='L'&&c.wait>1.5&&signalOf(nd,e)===1))return false}else if(nd.ct==='stop'&&!urgent&&c.stp==null)return false;
  for(const o of inside){if(o===c)continue;const q=o.m||o.go,z=clash(nd,m,q);if(!z)continue;const pos=o.m?o.ms:-(G_[o.r[o.k].e.id].Lu-o.s);if(pos-o.len<z[1]+.6)return false}

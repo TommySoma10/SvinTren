@@ -1,5 +1,5 @@
 // Terreno e rete stradale a forma libera. Unità: metri. x verso est, y verso sud, z in alto.
-const UG=250,WX=430,WY=310,GS=7;                     // metri per unità geografica, mezza mappa, passo del terreno
+const UG=350,WX=600,WY=430,GS=8;                      // metri per unità geografica, mezza mappa, passo del terreno
 const LW=3.4;                                        // larghezza di una corsia
 // l = corsie per senso, med = spartitraffico, sw = marciapiede, v = velocità (m/s), c = costo al metro, m = manutenzione, front = edifici ai lati
 const RT=[
@@ -19,10 +19,14 @@ let S=null;                                          // la partita
 let TW=0,TH=0,HT=null,TT=null;                       // colonne, righe, quote naturali, tipo di suolo
 const EXT=1.55,EX=WX*EXT,EY=WY*EXT*1.12;             // il paesaggio continua oltre la mappa giocabile
 function ownF(map,seed){const M=MAPS[map],n=noise(seed),m=noise(seed+9);RIVER=.062;return M.f||((x,y)=>{const f=n(x*3.1+9,y*3.1+9)-.5,u=x/1.7,v=y/1.25;let w;if(map==='golfo')w=Math.hypot((u-.1)*1.7,(v-.75)*1.05)<.72+f*.45;else if(map==='fiume')w=Math.abs(v-Math.sin(u*2.6+seed)*.22)<.1+f*.06;else w=n(x*2.4+4,y*2.4+4)<.36;return w||Math.max(Math.abs(u),Math.abs(v))+f*.25>1.35?WATER:m(x*4.3+3,y*4.3+3)>.7?WOOD:LAND});}
+// Città vere: dati di city/atlas.js (OpenStreetMap). Ritorna {suolo, quote, strade, quartieri, acque, luoghi}
+const REAL={};function real(map){const A=typeof ATLAS==='undefined'?null:ATLAS[map];if(!A)return null;if(REAL[map])return REAL[map];const w=Math.ceil(EX*2/GS)+1,h=Math.ceil(EY*2/GS)+1,t=new Uint8Array(w*h),b=atob(A.t);let k=0;for(let i=0;i<b.length;i++){const q=b.charCodeAt(i);for(let n=q&31;n--;)t[k++]=q>>5}const H8=Uint8Array.from(atob(A.h),c=>c.charCodeAt(0)),hw=Math.ceil(w/3),hh=Math.ceil(h/3),z=(c,r)=>{c=Math.min(hw-1.001,c/3);r=Math.min(hh-1.001,r/3);const i=c|0,j=r|0,u=c-i,v=r-j,q=j*hw+i;return((H8[q]*(1-u)+H8[q+1]*u)*(1-v)+(H8[q+hw]*(1-u)+H8[q+hw+1]*u)*v)/2};
+ return REAL[map]={w,h,t,z,s:A.s,m:A.m,area:A.a,water:A.w,poi:A.p.map(p=>[p[0],Math.max(42-WX,Math.min(WX-42,p[1])),Math.max(42-WY,Math.min(WY-42,p[2])),p[3]]),r:A.r.map(r=>({n:r[0],c:r[1],p:r.slice(2).reduce((o,v,i)=>(i%2?o[o.length-1].push(v):o.push([v]),o),[])}))}}
+const poiOf=m=>real(m)?.poi||(MAPS[m].poi||[]).map(p=>[p[0],p[1]*UG,p[2]*UG,p[3]]),areaOf=m=>real(m)?.area||(AREAS[m]||[]).map(a=>[a[0],a[1]*UG,a[2]*UG]);
 function makeTerrain(){const n=noise(S.seed),m=noise(S.seed+9),big=noise(S.seed+31),base=[2.6,4,-7,40,15,1.3];TW=Math.ceil(EX*2/GS)+1;TH=Math.ceil(EY*2/GS)+1;let h=new Float32Array(TW*TH);TT=new Uint8Array(TW*TH);
- const own=ownF(S.map,S.seed);
- for(let r=0;r<TH;r++)for(let c=0;c<TW;c++){const X=-EX+c*GS,Y=-EY+r*GS,x=X/UG,y=Y/UG,k=r*TW+c,t=own(x,y,n(x*3.85+40,y*3.85+40)),q=big(X/90+50,Y/90+50);TT[k]=t;h[k]=base[t]+(t===MOUNT?(q-.35)*52+m(X/26,Y/26)*18:t===HILL?(q-.4)*14:t===WATER?0:q*1.6)}
- const blur=(R)=>{for(const[dx,dy]of[[1,0],[0,1]]){const o=new Float32Array(h.length);for(let r=0;r<TH;r++)for(let c=0;c<TW;c++){let s=0,w=0;for(let i=-R;i<=R;i++){const C=c+i*dx,Q=r+i*dy;if(C<0||Q<0||C>=TW||Q>=TH)continue;s+=h[Q*TW+C];w++}o[r*TW+c]=s/w}h=o}};blur(2);blur(1);for(let r=0;r<TH;r++)for(let c=0;c<TW;c++){const k=r*TW+c;if(h[k]>13){const X=c*GS,Y=r*GS,a=Math.abs(m(X/34+7,Y/34)-.5)*2;h[k]+=Math.min(1,(h[k]-13)/26)*((.45-a)*15+(n(X/11,Y/11)-.5)*6)}}HT=h}
+ const Q=real(S.map),own=Q?0:ownF(S.map,S.seed);
+ for(let r=0;r<TH;r++)for(let c=0;c<TW;c++){const X=-EX+c*GS,Y=-EY+r*GS,x=X/UG,y=Y/UG,k=r*TW+c,t=Q?Q.t[k]:own(x,y,n(x*3.85+40,y*3.85+40)),q=big(X/90+50,Y/90+50);TT[k]=t;if(Q){h[k]=t===WATER?-7:2.7+Q.z(c,r)+q*.8;continue}h[k]=base[t]+(t===MOUNT?(q-.35)*52+m(X/26,Y/26)*18:t===HILL?(q-.4)*14:t===WATER?0:q*1.6)}
+ const blur=(R)=>{for(const[dx,dy]of[[1,0],[0,1]]){const o=new Float32Array(h.length);for(let r=0;r<TH;r++)for(let c=0;c<TW;c++){let s=0,w=0;for(let i=-R;i<=R;i++){const C=c+i*dx,Q=r+i*dy;if(C<0||Q<0||C>=TW||Q>=TH)continue;s+=h[Q*TW+C];w++}o[r*TW+c]=s/w}h=o}};Q||blur(2);blur(1);const rg=Q?.45:1;for(let r=0;r<TH;r++)for(let c=0;c<TW;c++){const k=r*TW+c;if(h[k]>13){const X=c*GS,Y=r*GS,a=Math.abs(m(X/34+7,Y/34)-.5)*2;h[k]+=Math.min(1,(h[k]-13)/26)*rg*((.45-a)*15+(n(X/11,Y/11)-.5)*6)}}HT=h}
 const cell=(x,y)=>{const c=Math.max(0,Math.min(TW-1.001,(x+EX)/GS)),r=Math.max(0,Math.min(TH-1.001,(y+EY)/GS));return[c,r]};
 const samp=(a,x,y)=>{const[c,r]=cell(x,y),i=c|0,j=r|0,u=c-i,v=r-j,k=j*TW+i;return(a[k]*(1-u)+a[k+1]*u)*(1-v)+(a[k+TW]*(1-u)+a[k+TW+1]*u)*v};
 const landH=(x,y)=>samp(HT,x,y),soil=(x,y)=>{const[c,r]=cell(x,y);return TT[Math.round(r)*TW+Math.round(c)]},isWet=(x,y)=>landH(x,y)<.55,inMap=(x,y)=>Math.abs(x)<WX&&Math.abs(y)<WY;
@@ -84,7 +88,7 @@ function splitEdge(id,s){const e=S.ed[id],g=G_[id];if(s<7)return e.a;if(s>g.L-7)
  mk(e.a,n,[...cut,[q[0],q[1]]],{tt:null,mk:{a:e.mk?.a}});mk(n,e.b,[[q[0],q[1]],...rest],{tt:null,mk:{b:e.mk?.b}});delete S.ed[id];buildNet();return n}
 function build(R){const back=[];for(const b of R.b)razeB(b);const end=(X,n)=>{if(X?.k==='n')return X.id;if(X?.k==='e'){const h=edgeAt(X.x,X.y);return h?splitEdge(h.e.id,h.s):null}const k=uid();S.nd[k]={x:+n.x.toFixed(2),y:+n.y.toFixed(2),lv:n.lv};adjN[k]=[];return k};
  const ids=[[0,end(R.A,R.nA)]];for(const q of R.hit){const p=at(R.g,q.s);let bk=null,bd=14;for(const i in S.ed){const[d,s]=nearOn(G_[i],p[0],p[1]);if(d<bd&&Math.abs(at(G_[i],s)[5]-p[5])<.4){bd=d;bk=[+i,s]}}if(bk)ids.push([q.s,splitEdge(...bk)])}ids.push([R.g.L,end(R.B,R.nB)]);
- for(let k=1;k<ids.length;k++){const[s0,a]=ids[k-1],[s1,b]=ids[k];if(a===b||!S.nd[a]||!S.nd[b])continue;const mid=R.g.P.filter((p,i)=>R.g.c[i]>s0+2&&R.g.c[i]<s1-2).map(v=>[+v[0].toFixed(2),+v[1].toFixed(2)]),A=S.nd[a],B=S.nd[b],id=uid();S.ed[id]={id,a,b,t:R.t,dir:RT[R.t].one?1:0,mode:R.mode&&s1-s0<46?0:R.mode,p:[[A.x,A.y],...mid,[B.x,B.y]],z:0,nm:streetName()};back.push(id)}
+ for(let k=1;k<ids.length;k++){const[s0,a]=ids[k-1],[s1,b]=ids[k];if(a===b||!S.nd[a]||!S.nd[b])continue;const mid=R.g.P.filter((p,i)=>R.g.c[i]>s0+2&&R.g.c[i]<s1-2).map(v=>[+v[0].toFixed(2),+v[1].toFixed(2)]),A=S.nd[a],B=S.nd[b],id=uid();S.ed[id]={id,a,b,t:R.t,dir:RT[R.t].one?1:0,mode:R.mode&&s1-s0<46?0:R.mode,p:[[A.x,A.y],...mid,[B.x,B.y]],z:0,nm:guideName(at(R.g,(s0+s1)/2))||streetName()};back.push(id)}
  buildNet();return back}
 // ── Rotatoria: un anello vero di tratti a senso unico al posto dell'incrocio
 function roundabout(i){const n=S.nd[i],l=adjN[i];if(!l||l.length<3)return'Serve un incrocio con almeno tre strade';if(l.some(a=>RT[a.e.t].rank>=5))return'Non sulle autostrade';if(l.some(a=>a.e.ring))return'Qui c\'è già una rotatoria';const hm=Math.max(...l.map(a=>a.h));let r=Math.max(17,hm*1.5+9);for(const a of l)if(G_[a.e.id].L<r+16)return'Le strade vicine sono troppo corte: servono almeno '+Math.round(r+16)+' metri';
@@ -94,5 +98,14 @@ function roundabout(i){const n=S.nd[i],l=adjN[i];if(!l||l.length<3)return'Serve 
  ids.sort((a,b)=>b[0]-a[0]);ids.forEach(([an,k],j)=>{let[a2,k2]=ids[(j+1)%ids.length];while(a2>=an)a2-=TAU;const p=[],m=Math.max(2,Math.ceil((an-a2)*r/4));for(let q=0;q<=m;q++){const z=an+(a2-an)*q/m;p.push([+(n.x+Math.cos(z)*r).toFixed(2),+(n.y+Math.sin(z)*r).toFixed(2)])}const id=uid();S.ed[id]={id,a:k,b:k2,t:big?0:5,dir:1,mode:0,p,z:0,ring:i}});
  (S.rb??=[]).push({i:+i,x:n.x,y:n.y,r,cap:Math.max(l.length,Math.round(r*(big?.55:.32)))});delete S.nd[i];buildNet();return null}
 const STREET=['Garibaldi','Mazzini','Verdi','Dante','Manzoni','dei Mille','Roma','Cavour','del Mercato','dei Tigli','della Fonte','Galilei','Volta','dei Fabbri','del Porto','San Marco','Santa Lucia','dei Platani','Colombo','Marconi','della Pace','del Forno','Leopardi','Petrarca','delle Rose','dell\'Orto','Bellini','Rossini','Puccini','del Mulino','Vespucci','dei Pini','della Stazione','Matteotti','Gramsci','delle Vigne','Fermi','Meucci','dei Glicini','del Sole'];
-const streetName=()=>STREET[(S.sn=(S.sn||0)+1)*7%STREET.length];
-const ename=e=>e.ring?'Rotatoria':RT[e.t].n+(RT[e.t].rank>=4?' '+(RT[e.t].rank===5?'A':'SS ')+(e.id%89+1):e.t===5?'':' '+(e.nm||''));
+const streetName=()=>real(S.map)?.s.length?'#'+real(S.map).s[(S.sn=(S.sn||0)+1)*5%real(S.map).s.length]:STREET[(S.sn=(S.sn||0)+1)*7%STREET.length];
+const clean=n=>(n||'').replace('#','');
+const ename=e=>e.ring?'Rotatoria':e.nm?.[0]==='#'&&e.t!==5?clean(e.nm):RT[e.t].n+(RT[e.t].rank>=4?' '+(RT[e.t].rank===5?'A':'SS ')+(e.id%89+1):e.t===5?'':' '+(e.nm||''));
+
+// ── Tracciati veri: le strade della città reale non ancora costruite
+function guideName(q){const l=real(S.map)?.r;if(!l)return null;for(const r of l)if(polyD(r.p,q[0],q[1])<13)return'#'+r.n;return null}
+const polyD=(p,x,y)=>{let d=1e9;for(let i=1;i<p.length;i++){const a=p[i-1],u=p[i][0]-a[0],v=p[i][1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*u+(y-a[1])*v)/(u*u+v*v||1)));d=Math.min(d,Math.hypot(x-a[0]-u*t,y-a[1]-v*t))}return d};
+let gdV=-1,gdM='',gdL=[];
+// Pezzi ancora liberi di ogni tracciato, allungati quanto basta per agganciarsi alle strade vicine
+function guides(){const Q=real(S.map);if(!Q)return[];if(gdV===netV&&gdM===S.map)return gdL;gdV=netV;gdM=S.map;gdL=[];const E=Object.keys(S.ed).map(i=>[S.ed[i],G_[i]]);Q.r.forEach((r,i)=>{const p=resample(r.p,5),busy=p.map(q=>E.some(([e,g])=>nearOn(g,q[0],q[1])[0]<g.h+7&&e.mode!==2));for(let k=0;k<busy.length;){let j=k;while(j<busy.length&&busy[j]===busy[k])j++;if(busy[k]&&k&&j<busy.length&&(j-k)*5<48)busy.fill(false,k,j);k=j}let a=-1;const cut=(a,b)=>{if((b-a)*5<44)return;for(let s=a;s<b;s+=110){const z=b-s<130?b:s+110,l=p.slice(Math.max(0,s-(s===a?4:0)),Math.min(p.length,z+(z===b?5:1)));gdL.push({i,n:r.n,c:r.c,t:[0,1,2,3,3][r.c],p:l});if(z===b)break}};busy.push(true);busy.forEach((v,k)=>{if(!v&&a<0)a=k;if(v&&a>=0){cut(a,k-1);a=-1}})});return gdL}
+const nearGuide=(x,y,R=20)=>{let b=null,bd=R;for(const g of guides()){const d=polyD(g.p,x,y);if(d<bd){bd=d;b=g}}return b};

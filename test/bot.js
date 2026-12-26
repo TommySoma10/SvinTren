@@ -1,6 +1,6 @@
 // Giocatore automatico: node test/bot.js [mappa] [giorni]. Controlla i conti e misura la difficoltà.
 const {chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1200,height:760}});p.on('pageerror',e=>console.log('ERR',e.message,e.stack));
-await p.goto('file://'+path.join(__dirname,'..',process.argv[4]==='treni'?'treni.html':'auto.html'));
+await p.goto('file://'+path.join(__dirname,'..',process.argv[4]==='treni'?'treni.html':'classico.html'));
 for(const seed of[3,11])for(const train of[process.argv[4]==='treni'])console.log(await p.evaluate(([map,seed,train,days])=>{newGame(map,seed);hide();const conn=new Set,q=(a,b,t)=>{tool=t;stroke=snap();link(a,b);finish()},tap=(i,t)=>{tool=t;stroke=snap();control(i,t);finish()};let peakCars=0,n=0,bad=0;
  // una rete che cresce: aggancia la fermata che copre più edifici scoperti, poi compra treni
  const path=(src,goal,cost)=>{const D=Array(N).fill(1e9),F=Array(N).fill(-1),o=[src];D[src]=0;while(o.length){o.sort((x,y)=>D[x]-D[y]);const a=o.shift();if(a!==src&&goal(a)){const r=[a];while(F[r[r.length-1]]>=0)r.push(F[r[r.length-1]]);return[r,D[a]]}if(a!==src&&occ[a])continue;for(let d=0;d<6;d++){const j=nb(a,d);if(j<0)continue;const c=D[a]+cost(a,j);if(c<D[j]){D[j]=c;F[j]=a;o.push(j)}}}return[null,1e9]};

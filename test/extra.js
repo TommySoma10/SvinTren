@@ -1,6 +1,6 @@
 // Funzioni comuni: node test/extra.js auto|treni|metro [cartella screenshot]
 const {chromium}=require('playwright'),path=require('path'),assert=require('assert');(async()=>{const G=process.argv[2]||'auto',D=process.argv[3],b=await chromium.launch(),p=await b.newPage({viewport:{width:1200,height:760}});p.setDefaultTimeout(8000);let errs=0;p.on('pageerror',e=>{errs++;console.log('ERR',e.stack)});
-const ev=(f,a)=>p.evaluate(f,a),shot=n=>D&&p.screenshot({path:path.join(D,'x-'+G+'-'+n+'.png')}),M=G==='metro';await p.goto('file://'+path.join(__dirname,'..',G+'.html'));await p.waitForTimeout(300);
+const ev=(f,a)=>p.evaluate(f,a),shot=n=>D&&p.screenshot({path:path.join(D,'x-'+G+'-'+n+'.png')}),M=G==='metro';await p.goto('file://'+path.join(__dirname,'..',(G==='auto'?'classico':G)+'.html'));await p.waitForTimeout(300);
 // menu: gruppi, traffico, suono
 const tot=await ev(()=>Object.keys(self.MAPS?MAPS:typeof CITY==='undefined'?MAPS:CITY).length);assert.equal(tot,M?68:76);
 for(const[g,n]of[['eu',24],['as',16],['af',6],['am',12],['oc',2]]){await p.click('#g-'+g);const c=await p.locator('.maps button').count();assert.equal(c,n,g+c)}
