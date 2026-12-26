@@ -1,28 +1,32 @@
 <!DOCTYPE html>
 <html lang="it" data-mode="auto"><head><meta charset="utf-8">
 <title>Svincolo</title>
-<meta name="claude:search" content="Svincolo è un gioco di gestione del traffico su mappa esagonale. Si costruiscono strade, viali, autostrade, ponti, cavalcavia e gallerie, si regolano semafori, rotatorie e parcheggi, si gestiscono autobus e tram. 60 città del mondo e 11 mappe italiane semplificate con i loro monumenti, più luoghi inventati. Livelli di traffico, eventi come pioggia e cantieri, obiettivi con stelle, sfida del giorno con classifica. Aspetto da carta stradale chiara, con corsie, strisce e posti auto disegnati. Simulatore di traffico, rompicapo strategico.">
+<meta name="claude:search" content="Svincolo è un gioco 3D di strade e gestione urbana. Si tracciano a mano libera vie, viali, corsi, superstrade, autostrade e rampe, a terra, rialzate o in galleria, con svincoli veri. Semafori a fasi, stop, rotatorie, corsie di svolta, sensi unici. La città cresce da sola: tasse, bilancio, smog, incidenti, parcheggi, autobus e tram. Carriera di dodici missioni con strumenti da sbloccare, gioco libero su 76 mappe del mondo, sfida del giorno con classifica. Simulatore di traffico, city builder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css"></head><body>
-<canvas id="cv" aria-label="Mappa della città: trascina per costruire strade"></canvas>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="city/city.css"></head><body>
+<canvas id="cv" aria-label="Città in 3D: trascina per costruire strade"></canvas><canvas id="ov" aria-hidden="true"></canvas>
 <div class="top" id="topbar">
- <div class="box state"><button id="pause" aria-pressed="false"></button><button id="speed" aria-label="Velocità">1×</button><div><p><b id="clock">06:00</b><b id="day">Giorno 1</b></p><div class="bar"><i id="pat"></i></div><small id="patT">Pazienza 100%</small></div></div>
- <div class="box now" id="nowbox"><span>Più richiesti ora</span><div id="keys" style="display:contents"></div></div>
- <div class="box nums"><div><b id="money">0</b><small>fondi</small></div><div><b id="trips">0</b><small>viaggi</small></div><button id="menu">Menu</button></div>
+ <div class="box state"><button id="pause" aria-pressed="false"></button><button id="speed" aria-label="Velocità">1×</button><button id="state" title="Perché il consenso sale o scende"><span><b id="clock">06:00</b><b id="day">Giorno 1</b></span><span class="bar"><i id="pat"></i></span><small id="patT">Consenso 70%</small></button></div>
+ <div class="box now"><span>La città chiede</span><div class="kind" id="dr" style="--c:#e8705a"><i></i>Case<u></u></div><div class="kind" id="dc" style="--c:#1f8fd6"><i></i>Negozi<u></u></div><div class="kind" id="di" style="--c:#e0a010"><i></i>Industria<u></u></div></div>
+ <div class="box nums"><div><b id="money">0 €</b><small id="net"></small></div><div><b id="pop">0</b><small>abitanti</small></div><button id="menu">Menu</button></div>
 </div>
-<div class="bottom" id="bottom"><div id="hint"></div><div class="box tools" id="tools"></div>
-<div class="box run"><button id="heat" aria-pressed="false">Code</button><button id="undo">Annulla</button></div></div>
-<div class="box" id="light" hidden></div><div id="msg" role="status" hidden></div>
+<div class="box" id="goalbar" hidden></div>
+<div class="bottom" id="bottom"><div id="hint"></div>
+ <div class="ln_"><div class="box" id="modes" hidden></div><div class="box tools" id="tools"></div></div>
+ <div class="ln_"><div class="box" id="cats"></div><div class="box run"><button id="undo">Annulla</button></div></div></div>
+<div id="msg" role="status" hidden></div>
 <div id="modal"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<script src="city/three.min.js"></script>
 <script src="js/common.js"></script>
-<script src="js/landmarks.js"></script>
 <script src="js/world.js"></script>
 <script src="js/data.js"></script>
-<script src="js/sim.js"></script>
-<script src="js/build.js"></script>
-<script src="js/draw.js"></script>
-<script src="js/fleet.js"></script>
-<script src="js/rail.js"></script>
-<script src="js/ui.js"></script>
+<script src="city/net.js"></script>
+<script src="city/traffic.js"></script>
+<script src="city/city.js"></script>
+<script src="city/campaign.js"></script>
+<script src="city/view.js"></script>
+<script src="city/models.js"></script>
+<script src="city/loop.js"></script>
+<script src="city/ui.js"></script>
 </body></html>
