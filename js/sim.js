@@ -16,7 +16,7 @@ function index(){rev++;occ={};S.b.forEach(b=>occ[b.i]=b);const mk=()=>Array.from
  deg=adj.map(l=>l.length);rdeg=radj.map(l=>l.length);for(const i in S.n)if(!deg[i])delete S.n[i];for(const i in S.st)if(!rdeg[i])delete S.st[i];for(const i in S.bs)if(!deg[i]||occ[i])delete S.bs[i]}
 const upgrade=()=>{S.r??={};S.st??={};S.tr??=[];S.rt??=0;S.bs??={};S.bus??=[];S.b.forEach(b=>b.h??=0);for(const i in S.st)S.st[i].l??=letter(S.st);S.tr.forEach((t,i)=>{t.u??=S.uid=(S.uid||0)+1;t.past??=t.prev!=null?[t.prev]:[]});Kit.fill(S);railUpgrade()};
 function newGame(map,seed=Math.random()*999|0,grid,daily){[C,R]=grid||(innerWidth<innerHeight?[20,34]:[34,24]);const M=MAPS[map],UNIT=unitOf(C,R);
- S={v:1,map,seed,C,R,perm:hard,t:0,d:0,money:(TRAINS?640:240)+(hard?80:0),pat:100,trips:0,lost:0,b:[],e:{},n:{},r:{},st:{},tr:[],ln:[],bs:{},bus:[],rt:0,fast:1,disc:1,calm:1,inc:TRAINS?8:INCOME,home:14,dest:46,rad:4.2,over:false};Kit.begin(S,daily);vsel=0;lsel=0;stSel=-1;genT=0;relines();Kit.panel('');
+ S={v:1,map,seed,C,R,perm:hard,t:0,d:0,money:(TRAINS?640:240)+(hard?80:0),pat:100,trips:0,lost:0,b:[],e:{},n:{},r:{},st:{},tr:[],ln:[],bs:{},bus:[],rt:0,fast:1,disc:1,calm:1,inc:TRAINS?8:INCOME,home:14,dest:46,rad:4.2,over:false};Kit.build(false);Kit.begin(S,daily);vsel=0;lsel=0;stSel=-1;genT=0;relines();Kit.panel('');
  cars=[];undo=[];sel=-1;nodeT={};lanes=new Map;resv=new Map;shut=new Set;pops=[];terrain();index();
  const tx=M.at?C/2+M.at[0]*UNIT:C/2,ty=M.at?R*H/2+M.at[1]*UNIT:R*H/2-(map==='golfo'?R*.1:0);let bd=1e9;for(let i=0;i<N;i++)if(ter[i]===LAND){const d=(px(i)-tx)**2+(py(i)-ty)**2;if(d<bd){bd=d;S.c=i}}
  while(!spawn(0));for(let k=0;k<3;k++)while(!spawn(-1));applyMode();cam.auto=true;fit(true);paused=false;ui()}

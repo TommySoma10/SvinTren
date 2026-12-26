@@ -60,3 +60,7 @@ button svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;s
 .modi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 16px}.modi button{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-align:left;padding:13px 15px;border-radius:14px}
 .modi svg{width:34px;height:34px;grid-row:1/4}.modi b{font-size:21px;font-weight:800;line-height:1.1}.modi span{font-size:14px;line-height:1.25}.modi small{font-size:13px;color:var(--dim)}.modi [aria-pressed=true] small{color:inherit}
 @media(max-width:600px){.modi{gap:6px}.modi button{grid-template-columns:1fr;justify-items:center;text-align:center;padding:9px 4px}.modi svg{grid-row:auto;width:28px;height:28px}.modi span{display:none}.modi b{font-size:17px}}
+/* Tasto Costruisci */
+#bBuild{background:var(--act);color:#fff;font-weight:800;font-size:16px;padding:0 18px;display:flex;align-items:center;gap:8px}#bBuild:hover{background:#0a4aa6}#bBuild svg{width:22px;height:22px}#bBuild[aria-pressed=true]{background:var(--ok)}#goBuild{background:var(--act);color:#fff}
+.guarda :is(#tools,#cats,#modes,#lines,#acts,#tabs,#undo){display:none!important}.guarda #bBuild{min-height:52px;padding:0 26px;font-size:18px}.guarda canvas{cursor:grab}
+@media(max-width:600px){#bBuild{padding:0 11px;font-size:15px}}
