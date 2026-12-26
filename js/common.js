@@ -35,18 +35,27 @@ const goalList=()=>`<ul class="goals">${current().map((q,i)=>{const m=place(),go
 // ── Sfida del giorno: data italiana, stessa città, stesso seme e stessa griglia per tutti
 const date=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
 function daily(){const d=date(),r=rng(d+G.id),ks=Object.keys(G.maps);return{date:d,map:ks[r()*ks.length|0],seed:r()*999|0,lv:1+(r()*2|0)}}
+const scoresIn=()=>({svintren:'scores-treni',talpa:'scores-metro'}[G.id]||'scores');
 let db=null,me='',user=null,rows=null,note='',subbed='';
 async function connect(){try{const c=self.claude;if(!c?.use)return;[db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;me=await user.id()||'';subscribe();board()}catch{db=null}}
 function subscribe(){const d=date();if(!db||subbed===d)return;subbed=d;rows=null;const late=setTimeout(()=>{if(!rows){note='La classifica non risponde.';board()}},10000);
- try{db.collection('scores').where('d','==',d).orderBy('s','desc').limit(20).onSnapshot(async q=>{clearTimeout(late);note='';const l=q.docs.map(x=>({id:x.id,s:Math.floor(Number(x.data().s))||0}));let ps={};try{ps=await user.profiles(l.map(x=>x.id))||{}}catch{}rows=l.map(x=>({...x,n:ps[x.id]?.name||'Qualcuno'}));board()},()=>{clearTimeout(late);note='La classifica non è disponibile.';board()})}catch{clearTimeout(late);note='La classifica non è disponibile.'}}
+ try{db.collection(scoresIn()).where('d','==',d).orderBy('s','desc').limit(20).onSnapshot(async q=>{clearTimeout(late);note='';const l=q.docs.map(x=>({id:x.id,s:Math.floor(Number(x.data().s))||0}));let ps={};try{ps=await user.profiles(l.map(x=>x.id))||{}}catch{}rows=l.map(x=>({...x,n:ps[x.id]?.name||'Qualcuno'}));board()},()=>{clearTimeout(late);note='La classifica non è disponibile.';board()})}catch{clearTimeout(late);note='La classifica non è disponibile.'}}
 const mine=()=>+(mem(G.id+'-daily-'+date())||0);
-async function send(){const s=mine(),d=date();if(!s||!db||!me)return;note='Invio in corso…';board();try{await db.doc('scores/'+me).set({d,s});note='Punteggio inviato.'}catch{note='Invio non riuscito: serve il permesso di partecipare a questa pagina.'}board()}
+async function send(){const s=mine(),d=date();if(!s||!db||!me)return;note='Invio in corso…';board();try{await db.doc(scoresIn()+'/'+me).set({d,s});note='Punteggio inviato.'}catch{note='Invio non riuscito: serve il permesso di partecipare a questa pagina.'}board()}
 function board(){const b=el('board');if(!b)return;b.textContent='';const add=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;b.append(e);return e},s=mine();add('p',s?`Il tuo record di oggi: ${s} ${G.unit}.`:'Oggi non hai ancora giocato la sfida.');
  if(db&&me){if(rows?.length){const o=document.createElement('ol');rows.forEach(r=>{const li=document.createElement('li'),n=document.createElement('span'),v=document.createElement('b');n.textContent=r.n+(r.id===me?' (tu)':'');v.textContent=r.s;li.append(n,v);o.append(li)});b.append(o)}else if(!note)add('p',rows?'Nessun punteggio in classifica: apri tu la giornata.':'Carico la classifica…');
   const got=rows?.find(r=>r.id===me)?.s||0;if(s>got){const x=add('button','Invia in classifica');x.onclick=send;add('small','Il tuo nome e il punteggio saranno visibili a chi può aprire questa pagina.')}}
  else add('small','La classifica condivisa funziona nella pagina su claude.ai, dopo l\'accesso.');if(note)add('small',note)}
 const dailyCard=()=>{const d=daily();subscribe();return`<div class="daily"><div><h3>Sfida del giorno</h3><p><b>${G.maps[d.map].n}</b>, traffico ${LV[d.lv].n.toLowerCase()}. Stessa città e stessa partenza per tutti, cambia ogni giorno.</p><button class="go" id="daily">Gioca la sfida</button></div><div id="board"></div></div>`};
 
+// ── Modalità del gioco unico (js/modes.js). Fuori da lì, come in classico.html, non c'è nulla da scegliere
+const mode=typeof GIOCO==='undefined'?'':GIOCO;
+const MODE=[['strade','Strade','Una città in 3D da amministrare','svincolo-stars3-','svincolo-3d','M7 21L10 3M17 21L14 3M12 5v3M12 11v3M12 17v3'],['treni','Treni','Binari, linee e interscambi','svintren-stars2-','svintren-save','M7 3h10v13H7zM7 10h10M9 21l2-5M15 21l-2-5'],['metro','Metro','Si scava sotto la città','talpa-stars-','talpa-save','M4 20V6l8 9 8-9v14']];
+const starsOf=pre=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pre))n+=count(+localStorage.getItem(k)||0)}}catch{}return n};
+const modes=()=>mode?`<div class="modi" role="group" aria-label="Modalità">${MODE.map(([k,n,d,s,v,i])=>{const q=starsOf(s);return`<button data-mode="${k}" aria-pressed="${k===mode}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg><b>${n}</b><span>${d}</span><small>${q===1?'1 stella':q+' stelle'}${mem(v)?', partita salvata':''}</small></button>`}).join('')}</div>`:'';
+const wireModes=()=>{const l=[...document.querySelectorAll('.modi button')];for(const b of l)b.onclick=()=>vaiA(b.dataset.mode);if(l.includes(document.activeElement))l.find(b=>b.dataset.mode===mode).focus({preventScroll:true})};
+// Lo stato passato da una versione all'altra della pagina vale solo per la modalità che l'ha lasciato
+const saved=d=>(d?.md??mode)===mode?d?.game:null;
 // ── Menu
 let group='';const keep=f=>{const y=el('modal').scrollTop,id=document.activeElement?.id;f();el('modal').scrollTop=y;if(id)el(id)?.focus({preventScroll:true})};
 const levels=()=>`<h3>Traffico</h3><div class="row lv">${LV.map((l,i)=>`<button id="lv${i}" data-lv="${i}" aria-pressed="${i===level}">${l.n}</button>`).join('')}</div><p class="hint">${LV[level].d}. Ogni livello ha i suoi record.</p>`;
@@ -54,7 +63,7 @@ const NAMES=()=>({...GROUPS,it:'Italia'}),grpOf=(m,k)=>m.grp||'it';
 const tabs=()=>{const l=Object.entries(G.maps),gs=Object.keys(NAMES()).filter(q=>l.some(([k,m])=>grpOf(m)===q));group||=mem(G.id+'-group')||'it';if(!gs.includes(group))group=gs[0];const tot=l.reduce((q,[k])=>q+count(stars(k)),0);return`<h3>Città <small>${l.length} mappe, ${tot} stelle su ${l.length*3}</small></h3><div class="row grp">${gs.map(q=>`<button id="g-${q}" data-g="${q}" aria-pressed="${q===group}">${NAMES()[q]} ${l.filter(([k,m])=>grpOf(m)===q).length}</button>`).join('')}</div>`};
 const shown=()=>Object.entries(G.maps).filter(([k,m])=>grpOf(m)===group);
 const sound=()=>`<h3>Suono</h3><div class="row"><button id="mus" aria-pressed="${A.music}">Musica</button><button id="sfx" aria-pressed="${A.fx}">Effetti</button></div>`;
-function wire(again,play){const q=s=>el('card').querySelectorAll(s);board();q('[data-lv]').forEach(b=>b.onclick=()=>{level=+b.dataset.lv;mem(G.id+'-lv',level);keep(again)});q('[data-g]').forEach(b=>b.onclick=()=>{group=b.dataset.g;mem(G.id+'-group',group);keep(again)});
+function wire(again,play){const q=s=>el('card').querySelectorAll(s);board();wireModes();q('[data-lv]').forEach(b=>b.onclick=()=>{level=+b.dataset.lv;mem(G.id+'-lv',level);keep(again)});q('[data-g]').forEach(b=>b.onclick=()=>{group=b.dataset.g;mem(G.id+'-group',group);keep(again)});
  for(const[i,k]of[['mus','music'],['sfx','fx']])if(el(i))el(i).onclick=()=>{setAudio(k,!A[k]);el(i).setAttribute('aria-pressed',A[k])};if(el('daily'))el('daily').onclick=()=>play(daily())}
 
 // ── Suoni e musica: tutto sintetizzato qui, nessun file
@@ -89,4 +98,4 @@ let warnT=0;function refresh(top){const e=el('event');e.style.top=top+'px';el('s
  if(!modal&&!S.over)check();if(open==='goal'){const l=goalList(),p=el('fleet').querySelector('.goals');if(p&&p.outerHTML!==l)p.outerHTML=l}else if(open==='fleet')G.live?.();el('bGoal').lastChild.textContent=count(stars(place()))+'/3';if((S.pat??S.air)<30&&!paused&&!modal)fx('warn')}
 // Pioggia a schermo, in pixel CSS
 function rain(g,W,H){if(!S?.ev||S.ev.k!=='rain')return;const r=devicePixelRatio||1,t=matchMedia('(prefers-reduced-motion:reduce)').matches?0:S.t;g.setTransform(r,0,0,r,0,0);g.fillStyle='#1c3f6633';g.fillRect(0,0,W,H);g.strokeStyle='#d9f0ff77';g.lineWidth=1.4;g.lineCap='round';g.beginPath();for(let i=0;i<150;i++){const x=mix(i*7919)*(W+80),y=(mix(i*104729)*H+t*620*(.8+mix(i)*.5))%(H+30)-15;g.moveTo(x-(y*.12)%40,y);g.lineTo(x-(y*.12)%40-3,y+15)}g.stroke()}
-return{rnd,rng,hash,esc,LV,lv,key,fill,begin,on,dawn,forecast,tick,badge,stars,row,count,check,goalList,daily,dailyCard,levels,tabs,shown,sound,wire,keep,fx,init,side,panel,refresh,rain,get level(){return level},get open(){return open}}})();
+return{mode,modes,wireModes,saved,rnd,rng,hash,esc,LV,lv,key,fill,begin,on,dawn,forecast,tick,badge,stars,row,count,check,goalList,daily,dailyCard,levels,tabs,shown,sound,wire,keep,fx,init,side,panel,refresh,rain,get level(){return level},get open(){return open}}})();
