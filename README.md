@@ -50,6 +50,8 @@ Svincolo classico ha anche autobus e tram, nella scheda "Bus e tram".
 - `js/sim.js`: percorsi, auto, treni, domanda
 - `js/build.js`: costruzione, prezzi, annullamento
 - `js/draw.js`, `js/landmarks.js`: disegno
+- `js/backup.js`: codice di salvataggio, per spostare stelle, record e partite su un altro dispositivo
+- `js/detail.js` e `js/cave.js`: dettagli grafici di Treni e Metro, solo disegno
 - `js/ui.js`: interfaccia e salvataggi di Treni e di Svincolo classico
 - `js/metro.js`: tutta la modalità Metro
 - `city/`: la modalità Strade. `net.js` terreno e rete, `traffic.js` auto e incroci, `city.js` crescita e conti, `campaign.js` carriera, `view.js`, `models.js`, `landmarks.js` e `loop.js` scena 3D, `ui.js` interfaccia, `atlas.js` dati delle città
@@ -76,6 +78,7 @@ Servono Node e Playwright.
 node test/modi.js desk|phone                # scelta della modalità, partite in sospeso, vecchi indirizzi
 node test/carriera.js treni|metro|strade [desk|phone]  # missioni e strumenti nuovi con clic veri
 node test/guida.js treni|metro|strade [desk|phone]  # segue solo la freccia della guida fino in fondo
+node test/codice.js                         # codice di salvataggio fra due dispositivi, codici rovinati o ostili
 node test/missions.js treni|metro [da] [a]  # un giocatore automatico prova le missioni
 node test/ui3.js desk|phone                  # Strade: prove con input reali
 node test/cities.js [parte parti]           # Strade: tutte le città vere

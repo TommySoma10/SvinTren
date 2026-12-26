@@ -1,7 +1,7 @@
 // Un gioco, tre modalità. Ogni modalità ha i suoi strumenti a schermo e i suoi file: qui si sceglie quale caricare.
 // La modalità sta nell'indirizzo (#strade, #treni, #metro) e nella memoria del browser.
 const MODI={
- strade:{css:['city/city.css'],js:['city/three.min.js', 'js/common.js', 'js/world.js', 'js/data.js', 'city/atlas.js', 'city/net.js', 'city/traffic.js', 'city/city.js', 'city/campaign.js', 'city/view.js', 'city/models.js', 'city/landmarks.js', 'city/loop.js', 'city/ui.js', 'js/guide.js'],html:`
+ strade:{css:['city/city.css'],js:['city/three.min.js', 'js/common.js', 'js/backup.js', 'js/world.js', 'js/data.js', 'city/atlas.js', 'city/net.js', 'city/traffic.js', 'city/city.js', 'city/campaign.js', 'city/view.js', 'city/models.js', 'city/landmarks.js', 'city/loop.js', 'city/ui.js', 'js/guide.js'],html:`
 <canvas id="cv" aria-label="Città in 3D: trascina per costruire strade"></canvas><canvas id="ov" aria-hidden="true"></canvas>
 <div class="top" id="topbar">
  <div class="box state"><button id="pause" aria-pressed="false"></button><button id="speed" aria-label="Velocità">1×</button><button id="state" title="Perché il consenso sale o scende"><span><b id="clock">06:00</b><b id="day">Giorno 1</b></span><span class="bar"><i id="pat"></i></span><small id="patT">Consenso 70%</small></button></div>
@@ -14,7 +14,7 @@ const MODI={
  <div class="ln_"><div class="box" id="cats"></div><div class="box run"><button id="undo">Annulla</button></div></div></div>
 <div id="msg" role="status" hidden></div>
 <div id="modal"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>`},
- treni:{css:[],js:['js/common.js', 'js/landmarks.js', 'js/world.js', 'js/data.js', 'js/sim.js', 'js/build.js', 'js/draw.js', 'js/fleet.js', 'js/rail.js', 'js/missions.js', 'js/ui.js', 'js/guide.js'],html:`
+ treni:{css:[],js:['js/common.js', 'js/backup.js', 'js/landmarks.js', 'js/world.js', 'js/data.js', 'js/sim.js', 'js/build.js', 'js/draw.js', 'js/detail.js', 'js/fleet.js', 'js/rail.js', 'js/missions.js', 'js/ui.js', 'js/guide.js'],html:`
 <canvas id="cv" aria-label="Mappa della città: trascina per posare binari"></canvas>
 <div class="top" id="topbar">
  <div class="box state"><button id="pause" aria-pressed="false"></button><button id="speed" aria-label="Velocità">1×</button><div><p><b id="clock">06:00</b><b id="day">Giorno 1</b></p><div class="bar"><i id="pat"></i></div><small id="patT">Pazienza 100%</small></div></div>
@@ -26,7 +26,7 @@ const MODI={
 <div class="box run"><button id="undo">Annulla</button></div></div>
 <div class="box" id="light" hidden></div><div id="msg" role="status" hidden></div>
 <div id="modal"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>`},
- metro:{css:['metro.css'],js:['js/common.js', 'js/landmarks.js', 'js/world.js', 'js/missions.js', 'js/metro.js', 'js/guide.js'],html:`
+ metro:{css:['metro.css'],js:['js/common.js', 'js/backup.js', 'js/landmarks.js', 'js/world.js', 'js/missions.js', 'js/cave.js', 'js/metro.js', 'js/guide.js'],html:`
 <canvas id="cv" aria-label="Sezione del sottosuolo: trascina da una stazione all'altra per scavare"></canvas>
 <div class="top" id="topbar">
  <div class="box state"><button id="pause" aria-pressed="false"></button><button id="speed" aria-label="Velocità">1×</button><div><p><b id="clock">06:00</b><b id="day">Giorno 1</b></p><div class="bar"><i id="air"></i></div><small id="airT">Aria 100%</small></div></div>

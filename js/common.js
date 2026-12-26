@@ -1,4 +1,6 @@
 // Parti in comune ai tre giochi: caso ripetibile, traffico, eventi, obiettivi, sfida del giorno, classifica, suoni.
+// Oltre 2 punti per pixel l'occhio non vede differenza, il telefono sì: scalda e scatta
+const DPR=()=>Math.min(2,devicePixelRatio||1);
 const Kit=(()=>{
 const el=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
@@ -71,9 +73,9 @@ const levels=()=>`<h3>Traffico</h3><div class="row lv">${LV.map((l,i)=>`<button 
 const NAMES=()=>({...GROUPS,it:'Italia'}),grpOf=(m,k)=>m.grp||'it';
 const tabs=()=>{const l=Object.entries(G.maps),gs=Object.keys(NAMES()).filter(q=>l.some(([k,m])=>grpOf(m)===q));group||=mem(G.id+'-group')||'it';if(!gs.includes(group))group=gs[0];const tot=l.reduce((q,[k])=>q+count(stars(k)),0);return`<h3>Città <small>${l.length} mappe, ${tot} stelle su ${l.length*3}</small></h3><div class="row grp">${gs.map(q=>`<button id="g-${q}" data-g="${q}" aria-pressed="${q===group}">${NAMES()[q]} ${l.filter(([k,m])=>grpOf(m)===q).length}</button>`).join('')}</div>`};
 const shown=()=>Object.entries(G.maps).filter(([k,m])=>grpOf(m)===group);
-const sound=()=>`<h3>Suono</h3><div class="row"><button id="mus" aria-pressed="${A.music}">Musica</button><button id="sfx" aria-pressed="${A.fx}">Effetti</button></div>`;
+const sound=()=>`<h3>Suono</h3><div class="row"><button id="mus" aria-pressed="${A.music}">Musica</button><button id="sfx" aria-pressed="${A.fx}">Effetti</button></div>${mode?'<h3>Salvataggio</h3><div class="row"><button id="bk">Sposta stelle e partite su un altro dispositivo</button></div>':''}`;
 function wire(again,play){const q=s=>el('card').querySelectorAll(s);board();wireModes();q('[data-lv]').forEach(b=>b.onclick=()=>{level=+b.dataset.lv;mem(G.id+'-lv',level);keep(again)});q('[data-g]').forEach(b=>b.onclick=()=>{group=b.dataset.g;mem(G.id+'-group',group);keep(again)});
- for(const[i,k]of[['mus','music'],['sfx','fx']])if(el(i))el(i).onclick=()=>{setAudio(k,!A[k]);el(i).setAttribute('aria-pressed',A[k])};if(el('daily'))el('daily').onclick=()=>play(daily())}
+ for(const[i,k]of[['mus','music'],['sfx','fx']])if(el(i))el(i).onclick=()=>{setAudio(k,!A[k]);el(i).setAttribute('aria-pressed',A[k])};if(el('bk'))el('bk').onclick=()=>Codice.panel(again);if(el('daily'))el('daily').onclick=()=>play(daily())}
 
 // ── Suoni e musica: tutto sintetizzato qui, nessun file
 const A={music:mem('kit-music')!=='0',fx:mem('kit-fx')!=='0',c:null};
@@ -106,5 +108,5 @@ function panel(k){open=k;const p=el('fleet');p.hidden=!k;el('bGoal').setAttribut
 let warnT=0;function refresh(top){const e=el('event');e.style.top=top+'px';el('side').style.top=top+'px';el('fleet').style.top=top+'px';if(!S)return;if(S.ev)e.querySelector('i').style.width=Math.max(0,(S.ev.end-S.t)/(S.ev.end-S.ev.from)*100)+'%';badge();el('bFleet').lastChild.textContent=G.size();
  if(!modal&&!S.over)check();if(open==='goal'){const l=goalList(),p=el('fleet').querySelector('.goals');if(p&&p.outerHTML!==l)p.outerHTML=l}else if(open==='fleet')G.live?.();el('bGoal').lastChild.textContent=count(stars(place()))+'/3';if((S.pat??S.air)<30&&!paused&&!modal)fx('warn')}
 // Pioggia a schermo, in pixel CSS
-function rain(g,W,H){if(!S?.ev||S.ev.k!=='rain')return;const r=devicePixelRatio||1,t=matchMedia('(prefers-reduced-motion:reduce)').matches?0:S.t;g.setTransform(r,0,0,r,0,0);g.fillStyle='#1c3f6633';g.fillRect(0,0,W,H);g.strokeStyle='#d9f0ff77';g.lineWidth=1.4;g.lineCap='round';g.beginPath();for(let i=0;i<150;i++){const x=mix(i*7919)*(W+80),y=(mix(i*104729)*H+t*620*(.8+mix(i)*.5))%(H+30)-15;g.moveTo(x-(y*.12)%40,y);g.lineTo(x-(y*.12)%40-3,y+15)}g.stroke()}
+function rain(g,W,H){if(!S?.ev||S.ev.k!=='rain')return;const r=DPR(),t=matchMedia('(prefers-reduced-motion:reduce)').matches?0:S.t;g.setTransform(r,0,0,r,0,0);g.fillStyle='#1c3f6633';g.fillRect(0,0,W,H);g.strokeStyle='#d9f0ff77';g.lineWidth=1.4;g.lineCap='round';g.beginPath();for(let i=0;i<150;i++){const x=mix(i*7919)*(W+80),y=(mix(i*104729)*H+t*620*(.8+mix(i)*.5))%(H+30)-15;g.moveTo(x-(y*.12)%40,y);g.lineTo(x-(y*.12)%40-3,y+15)}g.stroke()}
 return{HINT,rank,rankHtml,build,gate,get building(){return building},mode,modes,wireModes,saved,rnd,rng,hash,esc,LV,lv,key,fill,begin,on,dawn,forecast,tick,badge,stars,row,count,check,goalList,daily,dailyCard,levels,tabs,shown,sound,wire,keep,fx,init,side,panel,refresh,rain,get level(){return level},get open(){return open}}})();
